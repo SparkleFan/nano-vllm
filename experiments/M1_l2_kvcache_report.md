@@ -11,6 +11,7 @@
 
 - **改造前后全景对比（含一维物理地址对比）**：[m1_architecture_iclr_zh.svg](./figures/m1_architecture_iclr_zh.svg)（英文版：[m1_architecture_iclr.svg](./figures/m1_architecture_iclr.svg)）
 - **V1 同步版端到端执行闭环与时间线拆解**：[m1_step3_sync_flow_zh.svg](./figures/m1_step3_sync_flow_zh.svg)
+- **有多级 vs 无多级 KV Cache 全维度实测对比（四联图）**：[m1_before_after_comparison_zh.svg](./figures/m1_before_after_comparison_zh.svg)
 
 ### 四步原子化工程落地
 

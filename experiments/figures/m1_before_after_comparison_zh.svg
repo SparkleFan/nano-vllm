@@ -1,0 +1,283 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 795" width="1220" height="795" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Inter, sans-serif">
+  <defs>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <filter id="soft-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+  </defs>
+
+  <!-- ICLR 论文白底 -->
+  <rect x="0" y="0" width="1220" height="795" fill="#FFFFFF"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (a): Round 2 首字延迟 TTFT 与命中率主结果图（左上）              -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="14" width="582" height="368" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="38" font-size="14" font-weight="700" fill="#0F172A">(a) Round 2 回访首字延迟 TTFT 与命中率对比（Qwen3-14B）</text>
+
+  <!-- 图例 -->
+  <g transform="translate(340, 48)">
+    <rect x="0" y="0" width="12" height="12" rx="2" fill="#059669"/>
+    <text x="17" y="10" font-size="11.5" fill="#334155">TTFT P50</text>
+    <rect x="82" y="0" width="12" height="12" rx="2" fill="#6EE7B7" stroke="#059669" stroke-width="0.9"/>
+    <text x="99" y="10" font-size="11.5" fill="#334155">TTFT P99</text>
+    <rect x="164" y="0" width="12" height="12" rx="2" fill="#DC2626"/>
+    <text x="181" y="10" font-size="11.5" fill="#334155">无多级基线</text>
+  </g>
+
+  <!-- 坐标系：y=316 为 0ms，y=96 为 2000ms（220px -> 0.11px/ms） -->
+  <g>
+    <line x1="82" y1="316" x2="574" y2="316" stroke="#64748B" stroke-width="1.2"/>
+    <line x1="82" y1="261" x2="574" y2="261" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="82" y1="206" x2="574" y2="206" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="82" y1="151" x2="574" y2="151" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="82" y1="96" x2="574" y2="96" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="82" y1="88" x2="82" y2="316" stroke="#64748B" stroke-width="1.2"/>
+
+    <text x="74" y="320" text-anchor="end" font-size="11.5" fill="#64748B">0</text>
+    <text x="74" y="265" text-anchor="end" font-size="11.5" fill="#64748B">500</text>
+    <text x="74" y="210" text-anchor="end" font-size="11.5" fill="#64748B">1000</text>
+    <text x="74" y="155" text-anchor="end" font-size="11.5" fill="#64748B">1500</text>
+    <text x="74" y="100" text-anchor="end" font-size="11.5" fill="#64748B">2000</text>
+    <text x="34" y="206" text-anchor="middle" font-size="12" font-weight="600" fill="#475569" transform="rotate(-90 34 206)">TTFT (ms) ↓ 越低越好</text>
+
+    <!-- 组 1: 无多级 KV (L2 OFF) -->
+    <rect x="120" y="117" width="44" height="199" rx="4" fill="#DC2626"/>
+    <text x="142" y="111" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">1810.9</text>
+    <rect x="170" y="116" width="44" height="200" rx="4" fill="#FCA5A5" stroke="#DC2626" stroke-width="1"/>
+    <text x="192" y="110" text-anchor="middle" font-size="11.5" font-weight="600" fill="#991B1B">1814.2</text>
+    <!-- 命中率胶囊 -->
+    <rect x="114" y="72" width="106" height="22" rx="11" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+    <text x="167" y="87" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B91C1C">命中率 0.0%</text>
+    <text x="167" y="337" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">无多级 KV</text>
+    <text x="167" y="354" text-anchor="middle" font-size="11.5" fill="#64748B">(L1 Only 基线)</text>
+
+    <!-- 组 2: 有多级 KV (V1 Sync) -->
+    <rect x="288" y="301" width="44" height="15" rx="3" fill="#D97706"/>
+    <text x="310" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">131.0</text>
+    <rect x="338" y="300" width="44" height="16" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="1"/>
+    <text x="360" y="294" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400E">145.7</text>
+    <rect x="280" y="256" width="110" height="22" rx="11" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+    <text x="335" y="271" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">命中率 100%</text>
+    <text x="335" y="337" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">有多级 KV</text>
+    <text x="335" y="354" text-anchor="middle" font-size="11.5" fill="#64748B">(M1 V1 同步)</text>
+
+    <!-- 组 3: 有多级 KV (V2 Async) -->
+    <rect x="454" y="301" width="44" height="15" rx="3" fill="#059669"/>
+    <text x="476" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">131.1</text>
+    <rect x="504" y="300" width="44" height="16" rx="3" fill="#6EE7B7" stroke="#059669" stroke-width="1"/>
+    <text x="526" y="294" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">145.6</text>
+    <rect x="446" y="256" width="110" height="22" rx="11" fill="#D1FAE5" stroke="#10B981" stroke-width="1"/>
+    <text x="501" y="271" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">命中率 100%</text>
+    <text x="501" y="337" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">有多级 KV</text>
+    <text x="501" y="354" text-anchor="middle" font-size="11.5" fill="#047857">(M1 V2 双流异步)</text>
+
+    <!-- 13.81x 加速弧线箭头 -->
+    <path d="M 224 130 C 330 120, 445 155, 495 248" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-green)"/>
+    <rect x="304" y="138" width="180" height="44" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.3" filter="url(#soft-shadow)"/>
+    <text x="394" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#065F46">13.81× 加速 (-92.8%)</text>
+    <text x="394" y="174" text-anchor="middle" font-size="11.5" fill="#047857">H2D 94ms + 后缀算 37ms</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (b): Round 1 冷启动消融 + 两轮总耗时对比（右上）                 -->
+  <!-- ===================================================================== -->
+  <rect x="614" y="14" width="590" height="368" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="630" y="38" font-size="14" font-weight="700" fill="#0F172A">(b) 冷启动消融（D2H 隐藏）与两轮总耗时对比</text>
+
+  <!-- 上半部分：Round 1 冷启动 TTFT P50（截断坐标 1600~1950 ms，1px=1ms） -->
+  <rect x="630" y="52" width="558" height="162" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#soft-shadow)"/>
+  <text x="644" y="72" font-size="12.5" font-weight="700" fill="#1E293B">Round 1 冷启动 TTFT P50（坐标起自 1600 ms，突显异步隐藏效果）</text>
+
+  <!-- 基线垂直参考线 x=768+198=966 (1797.9ms) -->
+  <line x1="768" y1="84" x2="768" y2="194" stroke="#94A3B8" stroke-width="1"/>
+  <line x1="966" y1="84" x2="966" y2="194" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+  <!-- L2 OFF: 1797.9 ms -> 198px -->
+  <text x="758" y="108" text-anchor="end" font-size="12" fill="#475569">无多级 (基线)</text>
+  <rect x="768" y="92" width="198" height="22" rx="3" fill="#94A3B8"/>
+  <text x="974" y="108" font-size="12" font-weight="700" fill="#334155">1797.9 ms（基准）</text>
+
+  <!-- V1 Sync: 1898.7 ms -> 198 + 101 = 299px -->
+  <text x="758" y="144" text-anchor="end" font-size="12" font-weight="600" fill="#92400E">V1 同步 L2</text>
+  <rect x="768" y="128" width="198" height="22" rx="3" fill="#CBD5E1"/>
+  <rect x="966" y="128" width="101" height="22" rx="3" fill="#F59E0B" stroke="#B45309" stroke-width="1"/>
+  <text x="1016" y="143" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">+100.8 ms</text>
+  <text x="1074" y="144" font-size="12" font-weight="700" fill="#B45309">1898.7 ms ⚠</text>
+
+  <!-- V2 Async: 1776.0 ms -> 176px -->
+  <text x="758" y="180" text-anchor="end" font-size="12" font-weight="700" fill="#065F46">V2 双流异步</text>
+  <rect x="768" y="164" width="176" height="22" rx="3" fill="#059669"/>
+  <text x="952" y="180" font-size="12" font-weight="700" fill="#065F46">1776.0 ms</text>
+  <rect x="1028" y="163" width="146" height="24" rx="12" fill="#D1FAE5" stroke="#10B981" stroke-width="1"/>
+  <text x="1101" y="179" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">D2H 100% 隐藏 ✓</text>
+
+  <text x="768" y="207" text-anchor="middle" font-size="11" fill="#64748B">// 1600 ms</text>
+  <text x="966" y="207" text-anchor="middle" font-size="11" fill="#64748B">1798 ms</text>
+  <text x="1067" y="207" text-anchor="middle" font-size="11" fill="#64748B">1899 ms</text>
+
+  <!-- 下半部分：Round 1 + Round 2 两轮总 Wall Time -->
+  <rect x="630" y="226" width="558" height="142" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" filter="url(#soft-shadow)"/>
+  <text x="644" y="246" font-size="12.5" font-weight="700" fill="#1E293B">25 Session 两轮总耗时（Wall Time，越短越好）</text>
+  <!-- 小图例 -->
+  <rect x="978" y="235" width="11" height="11" rx="2" fill="#94A3B8"/>
+  <text x="993" y="245" font-size="11" fill="#475569">Round 1 (冷)</text>
+  <rect x="1076" y="235" width="11" height="11" rx="2" fill="#059669"/>
+  <text x="1091" y="245" font-size="11" fill="#475569">Round 2 (回访)</text>
+
+  <!-- Scale: 1s = 12.2px, start x=758 -->
+  <!-- L2 OFF: 13.41s (164px) + 13.43s (164px) = 328px -->
+  <text x="748" y="279" text-anchor="end" font-size="12" fill="#475569">无多级 KV</text>
+  <rect x="758" y="263" width="164" height="22" rx="3" fill="#94A3B8"/>
+  <text x="840" y="278" text-anchor="middle" font-size="11.5" font-weight="600" fill="#FFFFFF">R1: 13.41 s</text>
+  <rect x="923" y="263" width="164" height="22" rx="3" fill="#EF4444"/>
+  <text x="1005" y="278" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">R2: 13.43 s</text>
+  <text x="1094" y="279" font-size="12" font-weight="700" fill="#B91C1C">26.84 s</text>
+
+  <!-- V1 Sync: 14.04s (171px) + 2.95s (36px) = 207px -->
+  <text x="748" y="313" text-anchor="end" font-size="12" fill="#92400E">V1 同步 L2</text>
+  <rect x="758" y="297" width="171" height="22" rx="3" fill="#CBD5E1"/>
+  <text x="843" y="312" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">R1: 14.04 s</text>
+  <rect x="930" y="297" width="36" height="22" rx="3" fill="#F59E0B"/>
+  <text x="974" y="313" font-size="12" font-weight="700" fill="#B45309">16.99 s（R2 仅 2.95s）</text>
+
+  <!-- V2 Async: 13.28s (162px) + 2.94s (36px) = 198px -->
+  <text x="748" y="347" text-anchor="end" font-size="12" font-weight="700" fill="#065F46">V2 双流异步</text>
+  <rect x="758" y="331" width="162" height="22" rx="3" fill="#60A5FA"/>
+  <text x="839" y="346" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">R1: 13.28 s</text>
+  <rect x="921" y="331" width="36" height="22" rx="3" fill="#059669"/>
+  <text x="965" y="347" font-size="12" font-weight="700" fill="#065F46">16.22 s（R2 提速 4.57×！）</text>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (c): nsys GPU 硬件双流重叠实证（左下）                           -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="398" width="612" height="356" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="423" font-size="14" font-weight="700" fill="#0F172A">(c) Nsight Systems 硬件时间线实证：单流阻塞 vs 双流 100% 重叠</text>
+
+  <!-- Track 1: V1 Sync -->
+  <rect x="32" y="440" width="580" height="122" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2" filter="url(#soft-shadow)"/>
+  <text x="46" y="461" font-size="12.5" font-weight="700" fill="#92400E">M1 V1 Sync（单流串行 · Stream 7）—— 硬件重叠率 0.0%</text>
+  <rect x="442" y="446" width="156" height="22" rx="4" fill="#FEF3C7"/>
+  <text x="520" y="461" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B45309">Prefill = 1991.55 ms</text>
+
+  <text x="46" y="502" font-size="12" font-weight="600" fill="#334155">Stream 7</text>
+  <rect x="112" y="482" width="322" height="32" rx="4" fill="#3B82F6"/>
+  <text x="273" y="502" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Layer 0 → 39 Prefill 计算 (1893.6 ms)</text>
+  <rect x="436" y="482" width="120" height="32" rx="4" fill="#F59E0B" stroke="#B45309" stroke-width="1.2"/>
+  <text x="496" y="497" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">同步 D2H 56块</text>
+  <text x="496" y="510" text-anchor="middle" font-size="10.5" fill="#FFFBEB">88.64 ms (26.5GB/s)</text>
+  <rect x="558" y="482" width="40" height="32" rx="4" fill="#6366F1"/>
+  <text x="578" y="502" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">Samp</text>
+
+  <rect x="112" y="524" width="486" height="26" rx="5" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="0.9"/>
+  <text x="355" y="541" text-anchor="middle" font-size="12" font-weight="600" fill="#B91C1C">⚠ 计算流内部被迫撕出 89.58 ms 空窗断层，必须等 2.24 GiB 全拷完才采样</text>
+
+  <!-- Track 2: V2 Async -->
+  <rect x="32" y="576" width="580" height="162" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.3" filter="url(#soft-shadow)"/>
+  <text x="46" y="597" font-size="12.5" font-weight="700" fill="#065F46">M1 V2 Async（双流逐层重叠 · Stream 7 + 20）—— 硬件重叠率 100.0%！</text>
+  <rect x="442" y="582" width="156" height="22" rx="4" fill="#D1FAE5"/>
+  <text x="520" y="597" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Prefill = 1886.00 ms</text>
+
+  <!-- Stream 7 compute -->
+  <text x="46" y="635" font-size="12" font-weight="600" fill="#1D4ED8">Stream 7</text>
+  <text x="46" y="649" font-size="10.5" fill="#64748B">(计算流)</text>
+  <g transform="translate(112, 616)">
+    <rect x="0" y="0" width="76" height="30" rx="3" fill="#2563EB"/>
+    <text x="38" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Layer 0</text>
+    <rect x="80" y="0" width="76" height="30" rx="3" fill="#3B82F6"/>
+    <text x="118" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Layer 1</text>
+    <rect x="160" y="0" width="76" height="30" rx="3" fill="#2563EB"/>
+    <text x="198" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Layer 2</text>
+    <rect x="240" y="0" width="72" height="30" rx="3" fill="#EFF6FF" stroke="#93C5FD" stroke-dasharray="3,2"/>
+    <text x="276" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2563EB">···</text>
+    <rect x="316" y="0" width="84" height="30" rx="3" fill="#2563EB"/>
+    <text x="358" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Layer 39</text>
+    <rect x="404" y="0" width="46" height="30" rx="3" fill="#6366F1"/>
+    <text x="427" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">Samp</text>
+  </g>
+
+  <!-- cudaEvent 垂直同步箭头 -->
+  <line x1="138" y1="646" x2="138" y2="668" stroke="#D97706" stroke-width="1.4" stroke-dasharray="2,2" marker-end="url(#arr-amber)"/>
+  <line x1="218" y1="646" x2="218" y2="668" stroke="#D97706" stroke-width="1.4" stroke-dasharray="2,2" marker-end="url(#arr-amber)"/>
+  <line x1="298" y1="646" x2="298" y2="668" stroke="#D97706" stroke-width="1.4" stroke-dasharray="2,2" marker-end="url(#arr-amber)"/>
+  <line x1="454" y1="646" x2="454" y2="668" stroke="#D97706" stroke-width="1.4" stroke-dasharray="2,2" marker-end="url(#arr-amber)"/>
+  <text x="388" y="662" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309">cudaEvent 通知</text>
+
+  <!-- Stream 20 copy -->
+  <text x="46" y="688" font-size="12" font-weight="600" fill="#059669">Stream 20</text>
+  <text x="46" y="701" font-size="10.5" fill="#64748B">(拷贝流)</text>
+  <g transform="translate(112, 670)">
+    <rect x="24" y="0" width="46" height="24" rx="3" fill="#059669"/>
+    <text x="47" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L0 D2H</text>
+    <rect x="104" y="0" width="46" height="24" rx="3" fill="#10B981"/>
+    <text x="127" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L1 D2H</text>
+    <rect x="184" y="0" width="46" height="24" rx="3" fill="#059669"/>
+    <text x="207" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L2 D2H</text>
+    <text x="276" y="16" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">···</text>
+    <rect x="340" y="0" width="52" height="24" rx="3" fill="#059669"/>
+    <text x="366" y="16" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L39 D2H</text>
+    <text x="404" y="16" font-size="11" font-weight="700" fill="#059669">← 尾暴露 0.00ms</text>
+  </g>
+
+  <rect x="112" y="704" width="486" height="24" rx="5" fill="#ECFDF5" stroke="#10B981" stroke-width="0.9"/>
+  <text x="355" y="720" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">✓ 2240 次 D2H (107.9ms) 100% 与计算并行，计算流断层 89.58ms → 0.72ms</text>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (d): 为什么会出现 0% vs 100% 命中（右下原理图）                  -->
+  <!-- ===================================================================== -->
+  <rect x="644" y="398" width="560" height="356" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="660" y="423" font-size="14" font-weight="700" fill="#0F172A">(d) 核心机理对比：25 Session (350 块) vs 233 块显存容量</text>
+
+  <!-- 上卡：无多级 KV 颠簸 -->
+  <rect x="660" y="440" width="528" height="142" rx="8" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.2" filter="url(#soft-shadow)"/>
+  <rect x="660" y="440" width="528" height="28" rx="8" fill="#FEF2F2"/>
+  <rect x="660" y="458" width="528" height="10" fill="#FEF2F2"/>
+  <text x="674" y="459" font-size="12.5" font-weight="700" fill="#B91C1C">✕ 无多级 KV Cache：显存容量不足引发 Belady 循环颠簸</text>
+
+  <text x="674" y="490" font-size="12" font-weight="600" fill="#334155">Round 1 结束：</text>
+  <rect x="768" y="474" width="128" height="24" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-dasharray="3,2"/>
+  <text x="832" y="490" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B91C1C">S0..S9 被踢丢弃 ✕</text>
+  <rect x="904" y="474" width="268" height="24" rx="4" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="1038" y="490" text-anchor="middle" font-size="11.5" fill="#475569">HBM L1 (233 块) 仅留 S10..S24</text>
+
+  <text x="674" y="528" font-size="12" font-weight="600" fill="#334155">Round 2 回访：</text>
+  <rect x="768" y="512" width="404" height="24" rx="4" fill="#FEF2F2" stroke="#F87171"/>
+  <text x="970" y="528" text-anchor="middle" font-size="11.5" fill="#991B1B">S0 扑空重算 → 踢掉 S10 → S10 来时刚被踢 → 链式全员踏空！</text>
+
+  <text x="674" y="564" font-size="12" font-weight="700" fill="#B91C1C">代价：每批被迫重算 4×3648=14,592 tok（432 TFLOPs）→ 1810.9 ms</text>
+
+  <!-- 下卡：有多级 KV 救场 -->
+  <rect x="660" y="596" width="528" height="142" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.3" filter="url(#soft-shadow)"/>
+  <rect x="660" y="596" width="528" height="28" rx="8" fill="#ECFDF5"/>
+  <rect x="660" y="614" width="528" height="10" fill="#ECFDF5"/>
+  <text x="674" y="615" font-size="12.5" font-weight="700" fill="#065F46">✓ 有多级 KV Cache：HBM L1 + 20 GiB /dev/shm 锁页 L2 (512 块)</text>
+
+  <text x="674" y="646" font-size="12" font-weight="600" fill="#334155">Round 1 异步：</text>
+  <rect x="768" y="630" width="404" height="24" rx="4" fill="#D1FAE5" stroke="#10B981"/>
+  <text x="970" y="646" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">逐层双流静默备份：S0..S24 全量 350 块稳稳存于 L2（0 阻塞）</text>
+
+  <text x="674" y="684" font-size="12" font-weight="600" fill="#334155">Round 2 回访：</text>
+  <rect x="768" y="668" width="176" height="24" rx="4" fill="#059669"/>
+  <text x="856" y="684" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">L2 100% 命中 (56块H2D)</text>
+  <line x1="946" y1="680" x2="964" y2="680" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="968" y="668" width="204" height="24" rx="4" fill="#EFF6FF" stroke="#3B82F6"/>
+  <text x="1070" y="684" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8">跳过前 3584 tok，仅算 64 新字</text>
+
+  <text x="674" y="720" font-size="12" font-weight="700" fill="#065F46">收益：PCIe 搬运替代 98.2% 矩阵乘 → 131.1 ms（13.81× 加速！）</text>
+
+  <!-- 论文底部图注 -->
+  <text x="20" y="778" font-size="12" fill="#475569">
+    <tspan font-weight="700" fill="#0F172A">图 3：</tspan>Qwen3-14B 上「无多级 KV Cache」与「有多级 KV Cache（V1 同步 / V2 双流异步）」的全维度实测对比（控温三路消融 + Nsight Systems 硬件双流重叠证据）。
+  </text>
+</svg>
