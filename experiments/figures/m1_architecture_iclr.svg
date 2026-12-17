@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#C84B31"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D7A5F"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2B5EA7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Crisp ICLR White Paper Canvas -->
+  <rect x="0" y="0" width="1200" height="790" fill="#FFFFFF"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (a): BASELINE nano-vllm (BEFORE)                                -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="14" width="468" height="518" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="38" font-size="14" font-weight="700" fill="#1E293B">(a) Baseline nano-vllm (Before: Single-Tier, Layer-First)</text>
+
+  <!-- GPU HBM Container (a) -->
+  <rect x="30" y="52" width="440" height="340" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,3" filter="url(#shadow-sm)"/>
+  <rect x="42" y="44" width="188" height="18" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.9"/>
+  <text x="136" y="57" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8">GPU HBM (A800 80GB · L1 Only)</text>
+
+  <!-- L1 BlockManager Box -->
+  <rect x="46" y="74" width="408" height="62" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="60" y="95" font-size="12.5" font-weight="700" fill="#0F172A">Scheduler + BlockManager (L1 Only)</text>
+  <text x="60" y="114" font-size="12" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">hash_to_block_id (L1) · free_block_ids (FIFO deque)</text>
+  <text x="60" y="129" font-size="11.5" fill="#64748B">Eviction pops head of deque when HBM is full</text>
+
+  <!-- Single Stream Execution -->
+  <rect x="46" y="152" width="214" height="62" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.1"/>
+  <text x="58" y="173" font-size="12" font-weight="700" fill="#1E3A8A">Single compute_stream</text>
+  <text x="58" y="191" font-size="11.5" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">store_kvcache (slot*D)</text>
+  <text x="58" y="206" font-size="11.5" fill="#334155">FlashAttn (Layer 0 → 39)</text>
+
+  <!-- Eviction Discarded Box -->
+  <rect x="278" y="152" width="176" height="62" rx="6" fill="#FEF2F2" stroke="#F87171" stroke-width="1.2"/>
+  <text x="366" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">Evicted Blocks Dropped</text>
+  <text x="366" y="191" text-anchor="middle" font-size="11.5" fill="#991B1B">Overwritten in HBM</text>
+  <text x="366" y="206" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B91C1C">✕ No Host Backup</text>
+
+  <!-- Arrows inside GPU (a) -->
+  <line x1="150" y1="136" x2="150" y2="150" stroke="#64748B" stroke-width="1.3" marker-end="url(#arr-gray)"/>
+  <line x1="366" y1="136" x2="366" y2="150" stroke="#C84B31" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+  <!-- Layer-First HBM KV Cache Box -->
+  <rect x="46" y="230" width="408" height="104" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+  <text x="58" y="250" font-size="12" font-weight="700" fill="#92400E">HBM KV Cache (Layer-First, Fragmented per Block)</text>
+  <text x="58" y="266" font-size="11.5" fill="#78350F" font-family="'JetBrains Mono', ui-monospace, monospace">Shape: [2, L=40, N, 256, 8, 128]  (K &amp; V separated)</text>
+
+  <!-- Visual stripes for Layer-First (4 rows showing block b scattered) -->
+  <g transform="translate(58, 276)">
+    <!-- K Layer 0 -->
+    <rect x="0" y="0" width="90" height="20" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="0.8"/>
+    <rect x="42" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="4" y="14" font-size="11" fill="#78350F">K L0</text>
+    <!-- K Layer 1 -->
+    <rect x="96" y="0" width="90" height="20" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="0.8"/>
+    <rect x="138" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="100" y="14" font-size="11" fill="#78350F">K L1</text>
+    <!-- ... -->
+    <text x="193" y="14" font-size="12" font-weight="700" fill="#92400E">···</text>
+    <!-- V Layer 0 -->
+    <rect x="212" y="0" width="84" height="20" rx="3" fill="#FED7AA" stroke="#EA580C" stroke-width="0.8"/>
+    <rect x="250" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="216" y="14" font-size="11" fill="#9A3412">V L0</text>
+    <!-- V Layer 39 -->
+    <rect x="302" y="0" width="82" height="20" rx="3" fill="#FED7AA" stroke="#EA580C" stroke-width="0.8"/>
+    <rect x="340" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="306" y="14" font-size="11" fill="#9A3412">V L39</text>
+    <text x="0" y="38" font-size="11.5" fill="#B91C1C" font-weight="600">■ Red = 1 Block (b) scattered in 80 × 0.5 MiB slices</text>
+  </g>
+
+  <line x1="150" y1="214" x2="150" y2="228" stroke="#64748B" stroke-width="1.3" marker-end="url(#arr-gray)"/>
+
+  <!-- Bottleneck Callout Pill (a) -->
+  <rect x="46" y="346" width="408" height="34" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+  <text x="250" y="367" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">M0 Result: Round 2 L1 Hit = 0.0% → Full Recompute (491 ms)</text>
+
+  <!-- PCIe Idle Gap (a) -->
+  <line x1="250" y1="395" x2="250" y2="420" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <rect x="148" y="399" width="204" height="19" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="250" y="412" text-anchor="middle" font-size="11.5" fill="#64748B">PCIe Gen4 x16 · ✕ Unused</text>
+
+  <!-- Host DRAM Idle Box (a) -->
+  <rect x="30" y="424" width="440" height="94" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="250" y="458" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">Host DRAM (503 GiB) / /dev/shm (252 GiB)</text>
+  <text x="250" y="479" text-anchor="middle" font-size="12" fill="#64748B">Completely Idle — No L2 Cache Tier</text>
+  <text x="250" y="499" text-anchor="middle" font-size="11.5" fill="#94A3B8">Working set &gt; HBM capacity triggers Belady cyclic thrashing</text>
+
+  <!-- ===================================================================== -->
+  <!-- CENTER TRANSFORMATION ARROW                                           -->
+  <!-- ===================================================================== -->
+  <g transform="translate(490, 245)">
+    <path d="M 4 20 L 24 20 L 24 10 L 40 28 L 24 46 L 24 36 L 4 36 Z" fill="#2B5EA7"/>
+    <text x="20" y="6" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">M1</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (b): OURS — MULTI-TIER ZERO-COPY KV SYSTEM (AFTER)              -->
+  <!-- ===================================================================== -->
+  <rect x="536" y="14" width="648" height="518" rx="10" fill="#FAFBFC" stroke="#93C5FD" stroke-width="1.4"/>
+  <text x="552" y="38" font-size="14" font-weight="700" fill="#1E293B">(b) Ours: Multi-Tier Zero-Copy KV System (After: Block-First + Pinned /dev/shm L2)</text>
+
+  <!-- GPU HBM Container (b) -->
+  <rect x="550" y="52" width="620" height="270" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2" stroke-dasharray="5,3" filter="url(#shadow-sm)"/>
+  <rect x="562" y="44" width="212" height="18" rx="4" fill="#DBEAFE" stroke="#60A5FA" stroke-width="0.9"/>
+  <text x="668" y="57" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8">GPU HBM (A800 80GB · L1 Tier, 1935 GB/s)</text>
+
+  <!-- Scheduler + Joint L1/L2 Lookup -->
+  <rect x="566" y="72" width="286" height="68" rx="6" fill="#F8FAFC" stroke="#3B82F6" stroke-width="1.1"/>
+  <text x="578" y="92" font-size="12.5" font-weight="700" fill="#0F172A">Scheduler + L1 BlockManager</text>
+  <text x="578" y="110" font-size="11.5" fill="#334155">1. Joint prefix scan: L1 hit → else L2 lookup</text>
+  <text x="578" y="127" font-size="11.5" fill="#1D4ED8" font-family="'JetBrains Mono', ui-monospace, monospace">2. Emit KVTransferPlan(h2d_ops, d2h_ops)</text>
+
+  <!-- Dual-Stream Execution Box -->
+  <rect x="868" y="72" width="286" height="68" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+  <text x="880" y="91" font-size="12.5" font-weight="700" fill="#1E3A8A">ModelRunner (Dual CUDA Streams)</text>
+  <rect x="880" y="98" width="262" height="16" rx="3" fill="#DBEAFE"/>
+  <text x="886" y="110" font-size="11.5" fill="#1E40AF" font-family="'JetBrains Mono', ui-monospace, monospace">compute_stream: GEMM + int64 store_kv</text>
+  <rect x="880" y="118" width="262" height="16" rx="3" fill="#D1FAE5"/>
+  <text x="886" y="130" font-size="11.5" fill="#065F46" font-family="'JetBrains Mono', ui-monospace, monospace">copy_stream:    Async DMA + cudaEvent</text>
+
+  <line x1="852" y1="106" x2="866" y2="106" stroke="#2B5EA7" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Block-First HBM KV Cache Box -->
+  <rect x="566" y="156" width="588" height="110" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text x="578" y="176" font-size="12.5" font-weight="700" fill="#065F46">HBM KV Cache (Block-First Layout) — Step 1 ✅</text>
+  <text x="578" y="193" font-size="11.5" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">Shape: [N_hbm=942, L=40, 2, 256, 8, 128]  ·  1 Block = 40 MiB Contiguous</text>
+
+  <!-- Contiguous Block Bricks -->
+  <g transform="translate(578, 203)">
+    <rect x="0" y="0" width="112" height="34" rx="4" fill="#FFFFFF" stroke="#10B981" stroke-width="1.1"/>
+    <text x="56" y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Block 0</text>
+    <text x="56" y="29" text-anchor="middle" font-size="11" fill="#047857">L0..L39 (40 MiB)</text>
+
+    <rect x="122" y="0" width="112" height="34" rx="4" fill="#FFFFFF" stroke="#10B981" stroke-width="1.1"/>
+    <text x="178" y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Block 1</text>
+    <text x="178" y="29" text-anchor="middle" font-size="11" fill="#047857">L0..L39 (40 MiB)</text>
+
+    <!-- Highlighted Block b with inner layer slice -->
+    <rect x="244" y="0" width="212" height="34" rx="4" fill="#D1FAE5" stroke="#059669" stroke-width="1.6"/>
+    <text x="254" y="14" font-size="11.5" font-weight="700" fill="#064E3B">Block b (40 MiB)</text>
+    <rect x="254" y="18" width="52" height="13" rx="2" fill="#059669"/>
+    <text x="280" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L0 K|V</text>
+    <rect x="310" y="18" width="52" height="13" rx="2" fill="#10B981"/>
+    <text x="336" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L1 K|V</text>
+    <text x="372" y="28" font-size="11" font-weight="700" fill="#065F46">···</text>
+    <rect x="392" y="18" width="56" height="13" rx="2" fill="#34D399"/>
+    <text x="420" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064E3B">L39 K|V</text>
+
+    <text x="466" y="21" font-size="13" font-weight="700" fill="#059669">···</text>
+    <rect x="488" y="0" width="76" height="34" rx="4" fill="#FFFFFF" stroke="#10B981" stroke-width="1.1"/>
+    <text x="526" y="15" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Block 941</text>
+    <text x="526" y="29" text-anchor="middle" font-size="11" fill="#047857">40 MiB</text>
+
+    <text x="0" y="53" font-size="11.5" fill="#065F46">Each layer slice [b, l] = 1 MiB contiguous (K+V) · Verified @ 9.19× INT32_MAX, BS=1 ITL 18.74 ms</text>
+  </g>
+
+  <line x1="990" y1="140" x2="990" y2="154" stroke="#2B5EA7" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- Verified Badge inside GPU (b) -->
+  <rect x="566" y="278" width="588" height="32" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="860" y="298" text-anchor="middle" font-size="12" font-weight="600" fill="#1E40AF">Step 3 (Sync V1) → Step 4 (Async V2): block.offload_event guards against WAR overwrite</text>
+
+  <!-- ===================================================================== -->
+  <!-- PCIe Gen4 x16 BIDIRECTIONAL DMA CORRIDOR                              -->
+  <!-- ===================================================================== -->
+  <!-- Left Upward Arrow: H2D Reload -->
+  <line x1="650" y1="392" x2="650" y2="326" stroke="#1D7A5F" stroke-width="2.6" marker-end="url(#arr-green)"/>
+  <rect x="662" y="330" width="234" height="54" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.1"/>
+  <text x="672" y="348" font-size="12" font-weight="700" fill="#065F46">↑ Bulk H2D Reload (L2 Hit)</text>
+  <text x="672" y="364" font-size="11.5" fill="#047857">14 × 40 MiB @ 25.0 GB/s (26.7 ms)</text>
+  <text x="672" y="378" font-size="11.5" font-weight="600" fill="#059669">18.4× faster than 491 ms recompute</text>
+
+  <!-- Right Downward Arrow: Async D2H Offload -->
+  <line x1="924" y1="324" x2="924" y2="390" stroke="#B45309" stroke-width="2.6" marker-end="url(#arr-amber)"/>
+  <rect x="936" y="330" width="234" height="54" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="946" y="348" font-size="12" font-weight="700" fill="#92400E">↓ Async Layer-wise D2H</text>
+  <text x="946" y="364" font-size="11.5" fill="#78350F">1 MiB/layer @ 26.2 GB/s (copy_stream)</text>
+  <text x="946" y="378" font-size="11.5" font-weight="600" fill="#B45309">93.6% latency hidden behind GEMM</text>
+
+  <!-- ===================================================================== -->
+  <!-- HOST /dev/shm PINNED DRAM (L2) CONTAINER                              -->
+  <!-- ===================================================================== -->
+  <rect x="550" y="394" width="620" height="124" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.3" stroke-dasharray="5,3" filter="url(#shadow-sm)"/>
+  <rect x="562" y="386" width="332" height="18" rx="4" fill="#D1FAE5" stroke="#34D399" stroke-width="0.9"/>
+  <text x="728" y="399" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">Host DRAM L2 Tier (/dev/shm + cudaHostRegister · Step 2 ✅)</text>
+
+  <!-- ShmPinnedKVPool Box -->
+  <rect x="566" y="414" width="322" height="92" rx="6" fill="#F0FDF4" stroke="#10B981" stroke-width="1.2"/>
+  <text x="578" y="434" font-size="12.5" font-weight="700" fill="#064E3B">ShmPinnedKVPool (Zero-Copy Pinned)</text>
+  <text x="578" y="451" font-size="11.5" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">Shape: [N_l2, L=40, 2, 256, 8, 128]</text>
+  <g transform="translate(578, 459)">
+    <rect x="0" y="0" width="64" height="20" rx="3" fill="#BBF7D0" stroke="#059669" stroke-width="0.9"/>
+    <text x="32" y="14" text-anchor="middle" font-size="11" font-weight="600" fill="#064E3B">Slot 0</text>
+    <rect x="70" y="0" width="64" height="20" rx="3" fill="#BBF7D0" stroke="#059669" stroke-width="0.9"/>
+    <text x="102" y="14" text-anchor="middle" font-size="11" font-weight="600" fill="#064E3B">Slot 1</text>
+    <rect x="140" y="0" width="64" height="20" rx="3" fill="#86EFAC" stroke="#047857" stroke-width="1.1"/>
+    <text x="172" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#064E3B">Slot s</text>
+    <text x="212" y="14" font-size="12" font-weight="700" fill="#059669">···</text>
+    <rect x="232" y="0" width="66" height="20" rx="3" fill="#FFFFFF" stroke="#10B981" stroke-width="0.9"/>
+    <text x="265" y="14" text-anchor="middle" font-size="11" fill="#047857">Slot M</text>
+  </g>
+  <text x="578" y="497" font-size="11.5" font-weight="600" fill="#1D4ED8">→ M2 1P3D Ready: create=False attach (103.8 GB/s agg.)</text>
+
+  <!-- L2KVManager Box -->
+  <rect x="904" y="414" width="250" height="92" rx="6" fill="#F8FAFC" stroke="#059669" stroke-width="1.2"/>
+  <text x="916" y="434" font-size="12.5" font-weight="700" fill="#0F172A">L2KVManager (O(1) LRU)</text>
+  <text x="916" y="452" font-size="11.5" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">OrderedDict: hash → slot</text>
+  <text x="916" y="469" font-size="11.5" fill="#334155">· token_ids collision guard</text>
+  <text x="916" y="485" font-size="11.5" fill="#334155">· pin_count (in-flight lock)</text>
+  <text x="916" y="500" font-size="11.5" fill="#334155">· ready_event / in_use_event</text>
+
+  <line x1="904" y1="460" x2="890" y2="460" stroke="#1D7A5F" stroke-width="1.4" marker-end="url(#arr-green)"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (c): PHYSICAL 1D MEMORY ADDRESS COMPARISON                      -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="548" width="1168" height="226" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="573" font-size="14" font-weight="700" fill="#1E293B">(c) Physical 1D GPU HBM Address Space: Why Block-First Layout Eliminates Fragmented DMA</text>
+
+  <!-- Row 1: Before -->
+  <text x="32" y="616" font-size="12.5" font-weight="700" fill="#B91C1C">Before (Layer-First)</text>
+  <text x="32" y="634" font-size="11.5" fill="#64748B" font-family="'JetBrains Mono', ui-monospace, monospace">[2, 40, N, 256, 8, 128]</text>
+
+  <g transform="translate(216, 592)">
+    <rect x="0" y="0" width="710" height="50" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+    <!-- K L0 -->
+    <rect x="6" y="7" width="142" height="36" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+    <text x="14" y="29" font-size="11.5" fill="#92400E">K L0 [0..N-1]</text>
+    <rect x="108" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="116" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">b</text>
+    <!-- K L1 -->
+    <rect x="156" y="7" width="142" height="36" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+    <text x="164" y="29" font-size="11.5" fill="#92400E">K L1 [0..N-1]</text>
+    <rect x="258" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="266" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">b</text>
+    <!-- dots -->
+    <text x="320" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#94A3B8">···</text>
+    <!-- K L39 -->
+    <rect x="342" y="7" width="136" height="36" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+    <text x="350" y="29" font-size="11.5" fill="#92400E">K L39 [..]</text>
+    <rect x="440" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="448" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">b</text>
+    <!-- dots -->
+    <text x="502" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#94A3B8">···</text>
+    <!-- V L39 -->
+    <rect x="524" y="7" width="180" height="36" rx="4" fill="#FFEDD5" stroke="#EA580C" stroke-width="0.9"/>
+    <text x="534" y="29" font-size="11.5" fill="#9A3412">V L0..L39 [0..N-1]</text>
+    <rect x="668" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="676" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">b</text>
+  </g>
+
+  <rect x="942" y="592" width="226" height="50" rx="6" fill="#FEF2F2" stroke="#F87171" stroke-width="1.1"/>
+  <text x="1055" y="613" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">80 Scattered Slices / Block</text>
+  <text x="1055" y="631" text-anchor="middle" font-size="11.5" fill="#991B1B">14 blocks = 1,120 × 0.5 MiB DMAs</text>
+
+  <!-- Row 2: After -->
+  <text x="32" y="698" font-size="12.5" font-weight="700" fill="#065F46">After (Block-First)</text>
+  <text x="32" y="716" font-size="11.5" fill="#64748B" font-family="'JetBrains Mono', ui-monospace, monospace">[N, 40, 2, 256, 8, 128]</text>
+
+  <g transform="translate(216, 672)">
+    <rect x="0" y="0" width="710" height="54" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <rect x="6" y="7" width="122" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.9"/>
+    <text x="67" y="31" text-anchor="middle" font-size="12" fill="#475569">Block 0 (40 MiB)</text>
+
+    <rect x="136" y="7" width="122" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.9"/>
+    <text x="197" y="31" text-anchor="middle" font-size="12" fill="#475569">Block 1 (40 MiB)</text>
+
+    <!-- Contiguous Block b brick -->
+    <rect x="266" y="5" width="298" height="44" rx="5" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+    <text x="415" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Block b: [L0 K|V][L1 K|V]···[L39 K|V]</text>
+    <text x="415" y="41" text-anchor="middle" font-size="11.5" fill="#D1FAE5">1 Single Contiguous 40 MiB Region (stride = 20.97M elems)</text>
+
+    <rect x="572" y="7" width="132" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.9"/>
+    <text x="638" y="31" text-anchor="middle" font-size="12" fill="#475569">Block b+1 ···</text>
+  </g>
+
+  <rect x="942" y="672" width="226" height="54" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="1055" y="694" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">1 Contiguous Brick / Block</text>
+  <text x="1055" y="713" text-anchor="middle" font-size="11.5" font-weight="600" fill="#047857">14 blocks = 14 DMAs (80× fewer!)</text>
+
+  <!-- Paper Caption Footer -->
+  <text x="32" y="758" font-size="12" fill="#475569" font-family="Georgia, 'Times New Roman', serif">
+    <tspan font-weight="700" fill="#0F172A">Figure 1:</tspan> Comparison between (a) baseline nano-vllm (L1-only, Layer-First) and (b) our M1 multi-tier Block-First KV Cache system on 4×A800 PCIe + 503 GiB DRAM.
+  </text>
+</svg>
