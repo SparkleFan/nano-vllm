@@ -1,0 +1,13 @@
+=== M1 Compute-DMA Overlap Analysis: v1_sync:prefill (/mnt/data1/fanfeimeng/nano-vllm/benchmarks/results/nsys_m1_v1_sync.sqlite) ===
+  Prefill Wall Time          : 1991.55 ms
+  Compute Kernels Active     : 1893.60 ms (streams=[7], internal gap=89.58 ms)
+  KV D2H Memcpy Active       :   88.64 ms (56 ops, 2240.0 MiB, 26.50 GB/s, streams=[7])
+  Hardware Overlapped D2H    :    0.00 ms (  0.0% of D2H runs IN PARALLEL with Compute!)
+  Exposed Tail D2H (>Compute):    0.00 ms
+
+=== M1 Compute-DMA Overlap Analysis: v2_async:prefill (/mnt/data1/fanfeimeng/nano-vllm/benchmarks/results/nsys_m1_v2_async.sqlite) ===
+  Prefill Wall Time          : 1886.00 ms
+  Compute Kernels Active     : 1879.88 ms (streams=[7], internal gap=0.72 ms)
+  KV D2H Memcpy Active       :  107.89 ms (2240 ops, 2240.0 MiB, 21.77 GB/s, streams=[20])
+  Hardware Overlapped D2H    :  107.89 ms (100.0% of D2H runs IN PARALLEL with Compute!)
+  Exposed Tail D2H (>Compute):    0.00 ms

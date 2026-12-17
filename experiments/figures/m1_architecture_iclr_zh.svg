@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 790" width="1220" height="790" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Inter, sans-serif">
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#C84B31"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D7A5F"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2B5EA7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B45309"/>
+    </marker>
+    <filter id="shadow-sm" x="-4%" y="-4%" width="108%" height="110%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- ICLR 论文白底画布 -->
+  <rect x="0" y="0" width="1220" height="790" fill="#FFFFFF"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (a): 原版 nano-vllm（改造前）                                    -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="14" width="470" height="518" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="38" font-size="14" font-weight="700" fill="#1E293B">(a) 原版 nano-vllm（改造前：单级显存 · 按层排布）</text>
+
+  <!-- GPU 显存容器 (a) -->
+  <rect x="30" y="52" width="442" height="340" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,3" filter="url(#shadow-sm)"/>
+  <rect x="42" y="43" width="224" height="19" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.9"/>
+  <text x="154" y="57" text-anchor="middle" font-size="12" font-weight="600" fill="#1D4ED8">GPU 显存 HBM（A800 80GB · 仅 L1）</text>
+
+  <!-- 调度器 + BlockManager -->
+  <rect x="46" y="74" width="410" height="62" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.1"/>
+  <text x="60" y="95" font-size="12.5" font-weight="700" fill="#0F172A">调度器 + BlockManager（仅 L1 显存缓存）</text>
+  <text x="60" y="114" font-size="12" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">hash_to_block_id · free_block_ids (FIFO 队列)</text>
+  <text x="60" y="130" font-size="12" fill="#64748B">显存爆满时从队头弹出淘汰旧块，无二级备份</text>
+
+  <!-- 单计算流 -->
+  <rect x="46" y="152" width="214" height="62" rx="6" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.1"/>
+  <text x="58" y="173" font-size="12.5" font-weight="700" fill="#1E3A8A">单流 compute_stream</text>
+  <text x="58" y="191" font-size="12" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">store_kvcache (slot*D)</text>
+  <text x="58" y="207" font-size="12" fill="#334155">FlashAttn（第 0 → 39 层）</text>
+
+  <!-- 淘汰丢弃 -->
+  <rect x="276" y="152" width="180" height="62" rx="6" fill="#FEF2F2" stroke="#F87171" stroke-width="1.2"/>
+  <text x="366" y="173" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B91C1C">被淘汰块直接丢弃</text>
+  <text x="366" y="191" text-anchor="middle" font-size="12" fill="#991B1B">显存原地覆盖写掉</text>
+  <text x="366" y="207" text-anchor="middle" font-size="12" font-weight="600" fill="#B91C1C">✕ 无主机内存备份</text>
+
+  <line x1="150" y1="136" x2="150" y2="150" stroke="#64748B" stroke-width="1.3" marker-end="url(#arr-gray)"/>
+  <line x1="366" y1="136" x2="366" y2="150" stroke="#C84B31" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+  <!-- 按层排布 KV Cache -->
+  <rect x="46" y="230" width="410" height="104" rx="6" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+  <text x="58" y="250" font-size="12.5" font-weight="700" fill="#92400E">HBM KV Cache（Layer-First 按层排布，单块拆散）</text>
+  <text x="58" y="267" font-size="12" fill="#78350F" font-family="'JetBrains Mono', ui-monospace, monospace">形状：[2, L=40, N, 256, 8, 128]（K 与 V 分离）</text>
+
+  <g transform="translate(58, 276)">
+    <rect x="0" y="0" width="90" height="20" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="0.8"/>
+    <rect x="48" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="5" y="14" font-size="11.5" fill="#78350F">K 第0层</text>
+
+    <rect x="96" y="0" width="90" height="20" rx="3" fill="#FDE68A" stroke="#D97706" stroke-width="0.8"/>
+    <rect x="144" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="101" y="14" font-size="11.5" fill="#78350F">K 第1层</text>
+
+    <text x="193" y="14" font-size="12" font-weight="700" fill="#92400E">···</text>
+
+    <rect x="212" y="0" width="84" height="20" rx="3" fill="#FED7AA" stroke="#EA580C" stroke-width="0.8"/>
+    <rect x="258" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="217" y="14" font-size="11.5" fill="#9A3412">V 第0层</text>
+
+    <rect x="302" y="0" width="84" height="20" rx="3" fill="#FED7AA" stroke="#EA580C" stroke-width="0.8"/>
+    <rect x="352" y="1" width="12" height="18" fill="#DC2626"/>
+    <text x="307" y="14" font-size="11.5" fill="#9A3412">V 第39层</text>
+
+    <text x="0" y="38" font-size="12" fill="#B91C1C" font-weight="600">■ 红色 = 同一个 Block(b) 被拆散在 80 处 × 0.5 MiB</text>
+  </g>
+
+  <line x1="150" y1="214" x2="150" y2="228" stroke="#64748B" stroke-width="1.3" marker-end="url(#arr-gray)"/>
+
+  <!-- 瓶颈警示条 (a) -->
+  <rect x="46" y="346" width="410" height="34" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="1"/>
+  <text x="251" y="367" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">M0 实测：第 2 轮 L1 命中率 = 0.0% → 全量重算 (491 ms)</text>
+
+  <!-- PCIe 闲置走廊 (a) -->
+  <line x1="251" y1="394" x2="251" y2="420" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <rect x="148" y="398" width="206" height="20" rx="4" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="251" y="412" text-anchor="middle" font-size="12" fill="#64748B">PCIe Gen4 x16 · ✕ 完全闲置</text>
+
+  <!-- 闲置主机内存 (a) -->
+  <rect x="30" y="424" width="442" height="94" rx="8" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="251" y="457" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">主机内存 DRAM（503 GiB）/ /dev/shm（252 GiB）</text>
+  <text x="251" y="479" text-anchor="middle" font-size="12" fill="#64748B">完全闲置 —— 无 L2 二级缓存层</text>
+  <text x="251" y="499" text-anchor="middle" font-size="12" fill="#94A3B8">多轮工作集超出显存容量时触发 Belady 循环颠簸</text>
+
+  <!-- ===================================================================== -->
+  <!-- 中间演进箭头                                                          -->
+  <!-- ===================================================================== -->
+  <g transform="translate(494, 245)">
+    <path d="M 3 20 L 23 20 L 23 10 L 39 28 L 23 46 L 23 36 L 3 36 Z" fill="#2B5EA7"/>
+    <text x="20" y="6" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">M1</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (b): 改造后多级零拷贝 KV 系统（M1）                              -->
+  <!-- ===================================================================== -->
+  <rect x="540" y="14" width="664" height="518" rx="10" fill="#FAFBFC" stroke="#93C5FD" stroke-width="1.4"/>
+  <text x="556" y="38" font-size="14" font-weight="700" fill="#1E293B">(b) 改造后：多级零拷贝 KV 存储系统（M1：按块排布 + 锁页 /dev/shm L2）</text>
+
+  <!-- GPU HBM 容器 (b) -->
+  <rect x="554" y="52" width="636" height="270" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2" stroke-dasharray="5,3" filter="url(#shadow-sm)"/>
+  <rect x="566" y="43" width="286" height="19" rx="4" fill="#DBEAFE" stroke="#60A5FA" stroke-width="0.9"/>
+  <text x="709" y="57" text-anchor="middle" font-size="12" font-weight="600" fill="#1D4ED8">GPU 显存 HBM（A800 80GB · L1 层，1935 GB/s）</text>
+
+  <!-- 调度器 + L1 BlockManager -->
+  <rect x="570" y="72" width="294" height="68" rx="6" fill="#F8FAFC" stroke="#3B82F6" stroke-width="1.1"/>
+  <text x="582" y="92" font-size="12.5" font-weight="700" fill="#0F172A">调度器 + L1 BlockManager</text>
+  <text x="582" y="110" font-size="12" fill="#334155">1. 联合前缀查表：先查 L1 → 未中查 L2</text>
+  <text x="582" y="128" font-size="12" fill="#1D4ED8" font-family="'JetBrains Mono', ui-monospace, monospace">2. 下发计划 KVTransferPlan(h2d, d2h)</text>
+
+  <!-- 双 CUDA 流执行 -->
+  <rect x="880" y="72" width="294" height="68" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.1"/>
+  <text x="892" y="91" font-size="12.5" font-weight="700" fill="#1E3A8A">ModelRunner（双 CUDA 流并发）</text>
+  <rect x="892" y="98" width="270" height="17" rx="3" fill="#DBEAFE"/>
+  <text x="898" y="111" font-size="12" fill="#1E40AF" font-family="'JetBrains Mono', ui-monospace, monospace">compute_stream：计算 + int64 写 KV</text>
+  <rect x="892" y="119" width="270" height="17" rx="3" fill="#D1FAE5"/>
+  <text x="898" y="132" font-size="12" fill="#065F46" font-family="'JetBrains Mono', ui-monospace, monospace">copy_stream：异步 DMA + Event 同步</text>
+
+  <line x1="864" y1="106" x2="878" y2="106" stroke="#2B5EA7" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+  <line x1="1020" y1="140" x2="1020" y2="154" stroke="#2B5EA7" stroke-width="1.4" marker-end="url(#arr-blue)"/>
+
+  <!-- 按块排布 HBM KV Cache -->
+  <rect x="570" y="156" width="604" height="110" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+  <text x="582" y="176" font-size="12.5" font-weight="700" fill="#065F46">HBM KV Cache（Block-First 按块连续排布）— Step 1 ✅</text>
+  <text x="582" y="193" font-size="12" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">形状：[N=942, L=40, 2, 256, 8, 128] · 每块 = 40 MiB 物理连续</text>
+
+  <g transform="translate(582, 203)">
+    <rect x="0" y="0" width="112" height="34" rx="4" fill="#FFFFFF" stroke="#10B981" stroke-width="1.1"/>
+    <text x="56" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">块 0</text>
+    <text x="56" y="29" text-anchor="middle" font-size="11.5" fill="#047857">40 层 (40 MiB)</text>
+
+    <rect x="122" y="0" width="112" height="34" rx="4" fill="#FFFFFF" stroke="#10B981" stroke-width="1.1"/>
+    <text x="178" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">块 1</text>
+    <text x="178" y="29" text-anchor="middle" font-size="11.5" fill="#047857">40 层 (40 MiB)</text>
+
+    <rect x="244" y="0" width="222" height="34" rx="4" fill="#D1FAE5" stroke="#059669" stroke-width="1.6"/>
+    <text x="254" y="14" font-size="12" font-weight="700" fill="#064E3B">块 b（连续 40 MiB）</text>
+    <rect x="254" y="18" width="54" height="13" rx="2" fill="#059669"/>
+    <text x="281" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L0 K|V</text>
+    <rect x="312" y="18" width="54" height="13" rx="2" fill="#10B981"/>
+    <text x="339" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">L1 K|V</text>
+    <text x="376" y="28" font-size="12" font-weight="700" fill="#065F46">···</text>
+    <rect x="398" y="18" width="58" height="13" rx="2" fill="#34D399"/>
+    <text x="427" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064E3B">L39 K|V</text>
+
+    <text x="476" y="21" font-size="13" font-weight="700" fill="#059669">···</text>
+    <rect x="498" y="0" width="82" height="34" rx="4" fill="#FFFFFF" stroke="#10B981" stroke-width="1.1"/>
+    <text x="539" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">块 941</text>
+    <text x="539" y="29" text-anchor="middle" font-size="11.5" fill="#047857">40 MiB</text>
+
+    <text x="0" y="54" font-size="12" fill="#065F46">单层切片 [b, l] = 1 MiB (K+V) · 实测 9.19× INT32_MAX 零误差，BS=1 18.74 ms</text>
+  </g>
+
+  <!-- 并发保护状态条 -->
+  <rect x="570" y="278" width="604" height="32" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="872" y="298" text-anchor="middle" font-size="12" font-weight="600" fill="#1E40AF">Step 3（同步 V1）→ Step 4（异步 V2）：offload_event 防止新请求覆盖未传完的显存块</text>
+
+  <!-- ===================================================================== -->
+  <!-- PCIe Gen4 x16 双向 DMA 通道                                           -->
+  <!-- ===================================================================== -->
+  <line x1="636" y1="392" x2="636" y2="326" stroke="#1D7A5F" stroke-width="2.6" marker-end="url(#arr-green)"/>
+  <rect x="648" y="330" width="256" height="54" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.1"/>
+  <text x="658" y="348" font-size="12" font-weight="700" fill="#065F46">↑ 整块 H2D 回迁（L2 命中）</text>
+  <text x="658" y="364" font-size="12" fill="#047857">14×40 MiB @ 25.0 GB/s (26.7ms)</text>
+  <text x="658" y="379" font-size="12" font-weight="600" fill="#059669">比重算 491ms 快 18.4 倍！</text>
+
+  <line x1="922" y1="324" x2="922" y2="390" stroke="#B45309" stroke-width="2.6" marker-end="url(#arr-amber)"/>
+  <rect x="934" y="330" width="256" height="54" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.1"/>
+  <text x="944" y="348" font-size="12" font-weight="700" fill="#92400E">↓ 逐层异步 D2H 备份（Prefill）</text>
+  <text x="944" y="364" font-size="12" fill="#78350F">1 MiB/层 @ 26.2 GB/s（独立流）</text>
+  <text x="944" y="379" font-size="12" font-weight="600" fill="#B45309">93.6% 拷贝耗时藏于计算之后</text>
+
+  <!-- ===================================================================== -->
+  <!-- 主机内存 L2 层（/dev/shm + cudaHostRegister）                          -->
+  <!-- ===================================================================== -->
+  <rect x="554" y="394" width="636" height="124" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.3" stroke-dasharray="5,3" filter="url(#shadow-sm)"/>
+  <rect x="566" y="385" width="386" height="19" rx="4" fill="#D1FAE5" stroke="#34D399" stroke-width="0.9"/>
+  <text x="759" y="399" text-anchor="middle" font-size="12" font-weight="600" fill="#065F46">主机内存 L2 层（/dev/shm + cudaHostRegister 锁页 · Step 2 ✅）</text>
+
+  <!-- ShmPinnedKVPool -->
+  <rect x="570" y="414" width="332" height="92" rx="6" fill="#F0FDF4" stroke="#10B981" stroke-width="1.2"/>
+  <text x="582" y="434" font-size="12.5" font-weight="700" fill="#064E3B">ShmPinnedKVPool（零拷贝锁页内存池）</text>
+  <text x="582" y="451" font-size="12" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">同构形状：[N_l2, L=40, 2, 256, 8, 128]</text>
+  <g transform="translate(582, 459)">
+    <rect x="0" y="0" width="66" height="20" rx="3" fill="#BBF7D0" stroke="#059669" stroke-width="0.9"/>
+    <text x="33" y="14" text-anchor="middle" font-size="11.5" font-weight="600" fill="#064E3B">槽位 0</text>
+    <rect x="72" y="0" width="66" height="20" rx="3" fill="#BBF7D0" stroke="#059669" stroke-width="0.9"/>
+    <text x="105" y="14" text-anchor="middle" font-size="11.5" font-weight="600" fill="#064E3B">槽位 1</text>
+    <rect x="144" y="0" width="66" height="20" rx="3" fill="#86EFAC" stroke="#047857" stroke-width="1.1"/>
+    <text x="177" y="14" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">槽位 s</text>
+    <text x="218" y="14" font-size="12" font-weight="700" fill="#059669">···</text>
+    <rect x="238" y="0" width="68" height="20" rx="3" fill="#FFFFFF" stroke="#10B981" stroke-width="0.9"/>
+    <text x="272" y="14" text-anchor="middle" font-size="11.5" fill="#047857">槽位 M</text>
+  </g>
+  <text x="582" y="497" font-size="12" font-weight="600" fill="#1D4ED8">→ M2 1P3D 就绪：跨进程零拷贝挂载 (103.8 GB/s)</text>
+
+  <!-- L2KVManager -->
+  <rect x="918" y="414" width="256" height="92" rx="6" fill="#F8FAFC" stroke="#059669" stroke-width="1.2"/>
+  <text x="930" y="434" font-size="12.5" font-weight="700" fill="#0F172A">L2KVManager（O(1) LRU 管家）</text>
+  <text x="930" y="452" font-size="12" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">OrderedDict：哈希 → 槽位编号</text>
+  <text x="930" y="469" font-size="12" fill="#334155">· token_ids 哈希碰撞校验</text>
+  <text x="930" y="485" font-size="12" fill="#334155">· pin_count 防在途块被误踢</text>
+  <text x="930" y="501" font-size="12" fill="#334155">· ready_event / in_use_event</text>
+
+  <line x1="918" y1="460" x2="904" y2="460" stroke="#1D7A5F" stroke-width="1.4" marker-end="url(#arr-green)"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (c): 一维物理显存地址对比                                        -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="548" width="1188" height="226" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="573" font-size="14" font-weight="700" fill="#1E293B">(c) GPU 一维物理显存地址对比：为什么改成 Block-First 能消灭碎片化搬运</text>
+
+  <!-- 改造前 -->
+  <text x="32" y="615" font-size="12.5" font-weight="700" fill="#B91C1C">改造前（按层排布）</text>
+  <text x="32" y="633" font-size="12" fill="#64748B" font-family="'JetBrains Mono', ui-monospace, monospace">[2, 40, N, 256, 8, 128]</text>
+
+  <g transform="translate(216, 591)">
+    <rect x="0" y="0" width="722" height="50" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+    <rect x="6" y="7" width="144" height="36" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+    <text x="14" y="29" font-size="12" fill="#92400E">K 第0层 [0..N-1]</text>
+    <rect x="116" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="124" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">b</text>
+
+    <rect x="158" y="7" width="144" height="36" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+    <text x="166" y="29" font-size="12" fill="#92400E">K 第1层 [0..N-1]</text>
+    <rect x="268" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="276" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">b</text>
+
+    <text x="324" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#94A3B8">···</text>
+
+    <rect x="346" y="7" width="138" height="36" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+    <text x="354" y="29" font-size="12" fill="#92400E">K 第39层 [..]</text>
+    <rect x="448" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="456" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">b</text>
+
+    <text x="506" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#94A3B8">···</text>
+
+    <rect x="528" y="7" width="188" height="36" rx="4" fill="#FFEDD5" stroke="#EA580C" stroke-width="0.9"/>
+    <text x="538" y="29" font-size="12" fill="#9A3412">V 第0..39层 [0..N-1]</text>
+    <rect x="680" y="8" width="16" height="34" fill="#DC2626"/>
+    <text x="688" y="29" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">b</text>
+  </g>
+
+  <rect x="954" y="591" width="234" height="50" rx="6" fill="#FEF2F2" stroke="#F87171" stroke-width="1.1"/>
+  <text x="1071" y="612" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">单块拆散在 80 处 × 0.5 MiB</text>
+  <text x="1071" y="630" text-anchor="middle" font-size="12" fill="#991B1B">搬 14 块 = 发 1,120 次碎 DMA</text>
+
+  <!-- 改造后 -->
+  <text x="32" y="695" font-size="12.5" font-weight="700" fill="#065F46">改造后（按块排布）</text>
+  <text x="32" y="713" font-size="12" fill="#64748B" font-family="'JetBrains Mono', ui-monospace, monospace">[N, 40, 2, 256, 8, 128]</text>
+
+  <g transform="translate(216, 669)">
+    <rect x="0" y="0" width="722" height="54" rx="6" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <rect x="6" y="7" width="124" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.9"/>
+    <text x="68" y="31" text-anchor="middle" font-size="12" fill="#475569">块 0 (40 MiB)</text>
+
+    <rect x="138" y="7" width="124" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.9"/>
+    <text x="200" y="31" text-anchor="middle" font-size="12" fill="#475569">块 1 (40 MiB)</text>
+
+    <rect x="270" y="5" width="308" height="44" rx="5" fill="#059669" stroke="#047857" stroke-width="1.5"/>
+    <text x="424" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">块 b：[L0 K|V][L1 K|V]···[L39 K|V]</text>
+    <text x="424" y="41" text-anchor="middle" font-size="12" fill="#D1FAE5">一整段连续 40 MiB（跨步 = 2097万 元素）</text>
+
+    <rect x="586" y="7" width="130" height="40" rx="4" fill="#F1F5F9" stroke="#94A3B8" stroke-width="0.9"/>
+    <text x="651" y="31" text-anchor="middle" font-size="12" fill="#475569">块 b+1 ···</text>
+  </g>
+
+  <rect x="954" y="669" width="234" height="54" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="1071" y="691" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">单块 = 1 整段 40 MiB 连续</text>
+  <text x="1071" y="710" text-anchor="middle" font-size="12" font-weight="600" fill="#047857">搬 14 块 = 仅 14 次 DMA (↓80×)</text>
+
+  <!-- 论文图注 -->
+  <text x="32" y="758" font-size="12" fill="#475569">
+    <tspan font-weight="700" fill="#0F172A">图 1：</tspan>原版 nano-vllm（左，单级 HBM 按层排布）与 M1 多级零拷贝 KV 存储系统（右，Block-First 按块连续 + /dev/shm 锁页 L2 + 双流重叠）的端到端架构与物理显存布局对比。
+  </text>
+</svg>

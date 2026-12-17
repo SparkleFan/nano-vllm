@@ -6,6 +6,7 @@ from multiprocessing.shared_memory import SharedMemory
 
 from nanovllm.config import Config
 from nanovllm.engine.sequence import Sequence
+from nanovllm.engine.kv_offload import KVTransferPlan, ShmPinnedKVPool
 from nanovllm.models.qwen3 import Qwen3ForCausalLM
 from nanovllm.layers.sampler import Sampler
 from nanovllm.utils.context import set_context, get_context, reset_context
@@ -31,12 +32,17 @@ class ModelRunner:
         self.model = Qwen3ForCausalLM(hf_config)
         load_model(self.model, config.model)
         self.sampler = Sampler()
+        self.l2_pool: ShmPinnedKVPool | None = None
+        self.copy_stream: torch.cuda.Stream | None = None
+        self.layer_events: list[torch.cuda.Event] = []
         self.warmup_model()
         self.allocate_kv_cache()
         if not self.enforce_eager:
             self.capture_cudagraph()
         torch.set_default_device("cpu")
         torch.set_default_dtype(default_dtype)
+        if config.enable_l2_kvcache:
+            self.allocate_l2_kv_cache()
 
         if self.world_size > 1:
             if rank == 0:
@@ -48,6 +54,10 @@ class ModelRunner:
                 self.loop()
 
     def exit(self):
+        torch.cuda.synchronize()
+        if self.l2_pool is not None:
+            self.l2_pool.close()
+            self.l2_pool = None
         if self.world_size > 1:
             self.shm.close()
             dist.barrier()
@@ -112,13 +122,38 @@ class ModelRunner:
         block_bytes = 2 * hf_config.num_hidden_layers * self.block_size * num_kv_heads * head_dim * hf_config.dtype.itemsize
         config.num_kvcache_blocks = int(total * config.gpu_memory_utilization - used - peak + current) // block_bytes
         assert config.num_kvcache_blocks > 0
-        self.kv_cache = torch.empty(2, hf_config.num_hidden_layers, config.num_kvcache_blocks, self.block_size, num_kv_heads, head_dim)
+        # Block-First layout: [num_blocks, num_layers, 2, block_size, num_kv_heads, head_dim]
+        # Makes each full block (all layers K+V) contiguous for single-DMA H2D/D2H,
+        # and each (block, layer) K+V contiguous for layer-wise async offload.
+        self.kv_cache = torch.empty(config.num_kvcache_blocks, hf_config.num_hidden_layers, 2, self.block_size, num_kv_heads, head_dim)
         layer_id = 0
         for module in self.model.modules():
             if hasattr(module, "k_cache") and hasattr(module, "v_cache"):
-                module.k_cache = self.kv_cache[0, layer_id]
-                module.v_cache = self.kv_cache[1, layer_id]
+                module.layer_id = layer_id
+                module.k_cache = self.kv_cache[:, layer_id, 0]
+                module.v_cache = self.kv_cache[:, layer_id, 1]
                 layer_id += 1
+
+    def allocate_l2_kv_cache(self):
+        config = self.config
+        hf_config = config.hf_config
+        num_kv_heads = hf_config.num_key_value_heads // self.world_size
+        head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
+        shm_name = f"{config.l2_shm_name}_r{self.rank}" if config.l2_shm_name else None
+        self.l2_pool = ShmPinnedKVPool.from_size_gb(
+            size_gb=config.l2_kvcache_size_gb,
+            num_layers=hf_config.num_hidden_layers,
+            block_size=self.block_size,
+            num_kv_heads=num_kv_heads,
+            head_dim=head_dim,
+            dtype=hf_config.dtype,
+            shm_name=shm_name,
+            create=True,
+            pin_memory=True,
+        )
+        config.l2_num_blocks = self.l2_pool.num_blocks
+        self.copy_stream = torch.cuda.Stream(device=self.rank)
+        self.layer_events = [torch.cuda.Event() for _ in range(hf_config.num_hidden_layers)]
 
     def prepare_block_tables(self, seqs: list[Sequence]):
         max_len = max(len(seq.block_table) for seq in seqs)
@@ -211,11 +246,74 @@ class ModelRunner:
             graph.replay()
             return self.model.compute_logits(graph_vars["outputs"][:bs])
 
-    def run(self, seqs: list[Sequence], is_prefill: bool) -> list[int]:
+    def run(
+        self,
+        seqs: list[Sequence],
+        is_prefill: bool,
+        transfer_plan: KVTransferPlan | None = None,
+    ) -> list[int]:
+        use_async = self.config.l2_async_offload and self.copy_stream is not None
+        compute_stream = torch.cuda.current_stream()
+
+        # 1. H2D Reload (L2 -> L1) before Layer 0
+        if transfer_plan is not None and transfer_plan.h2d_ops and self.l2_pool is not None:
+            if use_async:
+                # Dedicated copy_stream guarantees FIFO after any prior D2H; GPU-side wait_event avoids CPU stall
+                with torch.cuda.stream(self.copy_stream):
+                    for l2_slot_id, hbm_block_id in transfer_plan.h2d_ops:
+                        self.kv_cache[hbm_block_id].copy_(self.l2_pool.block_view(l2_slot_id), non_blocking=True)
+                h2d_done = torch.cuda.Event()
+                h2d_done.record(self.copy_stream)
+                compute_stream.wait_event(h2d_done)
+                transfer_plan.h2d_event = h2d_done
+            else:
+                for l2_slot_id, hbm_block_id in transfer_plan.h2d_ops:
+                    self.kv_cache[hbm_block_id].copy_(self.l2_pool.block_view(l2_slot_id), non_blocking=True)
+
         input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
         temperatures = self.prepare_sample(seqs) if self.rank == 0 else None
+
+        # 2. Wire V2 Layer-wise Async D2H Callback (Prefill only -> zero impact on Decode CUDA Graph!)
+        async_d2h = (
+            use_async
+            and is_prefill
+            and transfer_plan is not None
+            and bool(transfer_plan.d2h_ops)
+            and self.l2_pool is not None
+        )
+        if async_d2h:
+            d2h_ops = transfer_plan.d2h_ops
+            l2_pool = self.l2_pool
+            kv_cache = self.kv_cache
+            copy_stream = self.copy_stream
+            layer_events = self.layer_events
+
+            def _layer_offload_cb(layer_id: int):
+                ev = layer_events[layer_id]
+                ev.record(compute_stream)
+                with torch.cuda.stream(copy_stream):
+                    copy_stream.wait_event(ev)
+                    for hbm_block_id, l2_slot_id in d2h_ops:
+                        l2_pool.layer_view(l2_slot_id, layer_id).copy_(
+                            kv_cache[hbm_block_id, layer_id], non_blocking=True
+                        )
+
+            get_context().layer_offload_cb = _layer_offload_cb
+
         logits = self.run_model(input_ids, positions, is_prefill)
+
+        # 3. Record D2H completion event (V2 Async) OR execute V1 Sync post-forward D2H
+        if async_d2h:
+            d2h_done = torch.cuda.Event()
+            d2h_done.record(self.copy_stream)
+            transfer_plan.d2h_event = d2h_done
+        elif transfer_plan is not None and transfer_plan.d2h_ops and self.l2_pool is not None:
+            for hbm_block_id, l2_slot_id in transfer_plan.d2h_ops:
+                self.l2_pool.block_view(l2_slot_id).copy_(self.kv_cache[hbm_block_id], non_blocking=True)
+
         token_ids = self.sampler(logits, temperatures).tolist() if self.rank == 0 else None
+        if not async_d2h and transfer_plan is not None and transfer_plan.d2h_ops and self.l2_pool is not None:
+            torch.cuda.synchronize()
         reset_context()
         return token_ids
 

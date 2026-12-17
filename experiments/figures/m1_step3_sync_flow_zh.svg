@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 765" width="1220" height="765" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Inter, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+  </defs>
+
+  <!-- 论文白底画布 -->
+  <rect x="0" y="0" width="1220" height="765" fill="#FFFFFF"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (a): Step 3 (V1 同步版) 端到端控制流与数据流闭环                 -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="14" width="1188" height="372" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="38" font-size="14" font-weight="700" fill="#0F172A">(a) Step 3（M1 V1 同步版）端到端架构：LLMEngine.step() 控制流与数据流闭环</text>
+
+  <!-- Col 1: BlockManager 联合查表与两阶段分配 -->
+  <rect x="30" y="54" width="256" height="316" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <rect x="30" y="54" width="256" height="28" rx="8" fill="#EFF6FF"/>
+  <rect x="30" y="72" width="256" height="10" fill="#EFF6FF"/>
+  <text x="42" y="73" font-size="12.5" font-weight="700" fill="#1D4ED8">① BlockManager（L1+L2 调度）</text>
+
+  <rect x="42" y="94" width="232" height="68" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="52" y="113" font-size="12" font-weight="700" fill="#0F172A">1. can_allocate(seq)</text>
+  <text x="52" y="131" font-size="11.5" fill="#475569">按链式哈希联合扫描前缀块：</text>
+  <text x="52" y="148" font-size="11.5" fill="#1D4ED8">先查 L1 显存 → 未中查 L2 LRU</text>
+
+  <rect x="42" y="174" width="232" height="96" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="52" y="193" font-size="12" font-weight="700" fill="#065F46">2. 两阶段 allocate()（防误踢）</text>
+  <text x="52" y="211" font-size="11.5" fill="#047857">Pass 1：先认领 L1 命中，L2 命中</text>
+  <text x="52" y="227" font-size="11.5" fill="#047857">调 lookup() + pin() 锁定槽位</text>
+  <text x="52" y="244" font-size="11.5" fill="#047857">Pass 2：分配 HBM 块 + 同批复用</text>
+  <text x="52" y="261" font-size="11.5" font-weight="700" fill="#059669" font-family="'JetBrains Mono', ui-monospace, monospace">→ 产出 h2d_ops[(l2 → hbm)]</text>
+
+  <rect x="42" y="282" width="232" height="76" rx="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.1"/>
+  <text x="52" y="301" font-size="12" font-weight="700" fill="#92400E">3. plan_prefill_offload()</text>
+  <text x="52" y="319" font-size="11.5" fill="#78350F">计算新建满块，去重后分配 L2 槽位</text>
+  <text x="52" y="336" font-size="11.5" fill="#78350F">（LRU 淘汰最冷的未 pin 块）</text>
+  <text x="52" y="351" font-size="11.5" font-weight="700" fill="#B45309" font-family="'JetBrains Mono', ui-monospace, monospace">→ 产出 d2h_ops[(hbm → l2)]</text>
+
+  <!-- Col 2: Scheduler 透传 & Postprocess -->
+  <rect x="314" y="54" width="184" height="176" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <rect x="314" y="54" width="184" height="28" rx="8" fill="#EFF6FF"/>
+  <rect x="314" y="72" width="184" height="10" fill="#EFF6FF"/>
+  <text x="326" y="73" font-size="12.5" font-weight="700" fill="#1D4ED8">② Scheduler 透传</text>
+
+  <rect x="326" y="96" width="160" height="122" rx="6" fill="#F8FAFC" stroke="#3B82F6" stroke-width="1.1" stroke-dasharray="4,2"/>
+  <text x="406" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A" font-family="'JetBrains Mono', ui-monospace, monospace">KVTransferPlan</text>
+  <rect x="334" y="128" width="144" height="36" rx="5" fill="#D1FAE5" stroke="#10B981" stroke-width="0.9"/>
+  <text x="406" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">h2d_ops（回迁清单）</text>
+  <text x="406" y="159" text-anchor="middle" font-size="11" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">(l2_slot, hbm_id)</text>
+  <rect x="334" y="172" width="144" height="36" rx="5" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="406" y="188" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">d2h_ops（备份清单）</text>
+  <text x="406" y="203" text-anchor="middle" font-size="11" fill="#78350F" font-family="'JetBrains Mono', ui-monospace, monospace">(hbm_id, l2_slot)</text>
+
+  <!-- Col 2 Bottom: ④ Postprocess -->
+  <rect x="314" y="246" width="184" height="124" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <rect x="314" y="246" width="184" height="28" rx="8" fill="#F1F5F9"/>
+  <rect x="314" y="264" width="184" height="10" fill="#F1F5F9"/>
+  <text x="326" y="265" font-size="12.5" font-weight="700" fill="#334155">④ postprocess() 提交</text>
+  <text x="326" y="294" font-size="11.5" fill="#065F46">· unpin(h2d_ops) 释放读锁</text>
+  <text x="326" y="315" font-size="11.5" fill="#92400E">· commit_slot() 写入 L2 LRU</text>
+  <text x="326" y="336" font-size="11.5" fill="#334155">· hash_blocks() 更新 L1</text>
+  <text x="326" y="356" font-size="11.5" fill="#64748B">· 生成 token / 回收结束请求</text>
+
+  <!-- Col 3: ModelRunner.run() GPU 执行三部曲 -->
+  <rect x="526" y="54" width="358" height="316" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="5,3" filter="url(#card-shadow)"/>
+  <rect x="538" y="45" width="268" height="19" rx="4" fill="#DBEAFE" stroke="#60A5FA" stroke-width="0.9"/>
+  <text x="672" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">③ ModelRunner.run()（默认流顺序执行）</text>
+
+  <!-- 3A: H2D -->
+  <rect x="542" y="76" width="326" height="74" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="554" y="96" font-size="12" font-weight="700" fill="#065F46">3A. 推理前整块 H2D 回迁（仅 L2 命中触发）</text>
+  <text x="554" y="114" font-size="11.5" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">kv_cache[hbm].copy_(l2_pool[slot])</text>
+  <text x="554" y="132" font-size="11.5" fill="#047857">单块 40 MiB @ 25.0 GB/s · 同流保序先于 Layer 0</text>
+
+  <!-- 3B: Forward -->
+  <rect x="542" y="168" width="326" height="84" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="554" y="188" font-size="12" font-weight="700" fill="#1E3A8A">3B. 模型前向 run_model()（跳过已缓存前缀）</text>
+  <text x="554" y="206" font-size="11.5" fill="#334155">cu_seqlens_k &gt; cu_seqlens_q 自动启用 block_table</text>
+  <text x="554" y="224" font-size="11.5" fill="#1D4ED8" font-weight="600">Round 2 跳过 3584 tok，仅算最后 64 tok (38 ms!)</text>
+  <text x="554" y="241" font-size="11.5" fill="#475569">FlashAttn 读 HBM 历史块 + 新后缀，完全无感知 L1/L2</text>
+
+  <!-- 3C: Sync D2H -->
+  <rect x="542" y="270" width="326" height="84" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="554" y="290" font-size="12" font-weight="700" fill="#92400E">3C. 推理后同步 D2H 备份（仅冷启动新满块）</text>
+  <text x="554" y="308" font-size="11.5" fill="#78350F" font-family="'JetBrains Mono', ui-monospace, monospace">l2_pool[slot].copy_(kv_cache[hbm]) + sync()</text>
+  <text x="554" y="326" font-size="11.5" fill="#B45309" font-weight="600">⚠ V1 串行等待 D2H 完成 → 冷启动多 +132.8 ms</text>
+  <text x="554" y="343" font-size="11.5" fill="#92400E">（Step 4 将把 3C 拆进 3B 逐层双流异步隐藏！）</text>
+
+  <line x1="705" y1="150" x2="705" y2="166" stroke="#2563EB" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <line x1="705" y1="252" x2="705" y2="268" stroke="#D97706" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+
+  <!-- Col 4: 双层物理存储 -->
+  <rect x="912" y="54" width="276" height="128" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <rect x="912" y="54" width="276" height="26" rx="8" fill="#DBEAFE"/>
+  <rect x="912" y="70" width="276" height="10" fill="#DBEAFE"/>
+  <text x="924" y="72" font-size="12" font-weight="700" fill="#1D4ED8">GPU 显存 L1（HBM2e · 1935 GB/s）</text>
+  <text x="924" y="102" font-size="12" font-weight="600" fill="#0F172A">Block-First：233 块（~9.3 GiB）</text>
+  <text x="924" y="120" font-size="11.5" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">[233, 40, 2, 256, 8, 128]</text>
+  <rect x="924" y="132" width="252" height="36" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.9"/>
+  <text x="1050" y="148" text-anchor="middle" font-size="11.5" fill="#1E40AF">工作集 350 块 &gt; 容量 233 块</text>
+  <text x="1050" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1D4ED8">L1 满时放心踢出（L2 已备份！）</text>
+
+  <!-- PCIe 双向 DMA 箭头 -->
+  <line x1="992" y1="238" x2="992" y2="186" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-green)"/>
+  <text x="984" y="209" text-anchor="end" font-size="11.5" font-weight="700" fill="#059669">H2D 回迁</text>
+  <text x="984" y="224" text-anchor="end" font-size="11" fill="#047857">25.0 GB/s</text>
+
+  <line x1="1108" y1="184" x2="1108" y2="236" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-amber)"/>
+  <text x="1116" y="209" font-size="11.5" font-weight="700" fill="#B45309">D2H 备份</text>
+  <text x="1116" y="224" font-size="11" fill="#92400E">26.2 GB/s</text>
+
+  <rect x="912" y="242" width="276" height="128" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.3" filter="url(#card-shadow)"/>
+  <rect x="912" y="242" width="276" height="26" rx="8" fill="#D1FAE5"/>
+  <rect x="912" y="258" width="276" height="10" fill="#D1FAE5"/>
+  <text x="924" y="260" font-size="12" font-weight="700" fill="#065F46">CPU 锁页内存 L2（/dev/shm 池）</text>
+  <text x="924" y="290" font-size="12" font-weight="600" fill="#064E3B">512 块（20 GiB · cudaHostRegister）</text>
+  <text x="924" y="308" font-size="11.5" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">[512, 40, 2, 256, 8, 128]</text>
+  <rect x="924" y="320" width="252" height="36" rx="5" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="0.9"/>
+  <text x="1050" y="336" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">轻松装下全部 350 块热点前缀</text>
+  <text x="1050" y="350" text-anchor="middle" font-size="11.5" fill="#047857">Round 2 命中率 100.0%！</text>
+
+  <!-- 跨列连接箭头 -->
+  <line x1="286" y1="150" x2="312" y2="150" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <line x1="498" y1="150" x2="524" y2="150" stroke="#2563EB" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <line x1="526" y1="312" x2="500" y2="312" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+  <line x1="912" y1="112" x2="870" y2="112" stroke="#059669" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="868" y1="312" x2="910" y2="312" stroke="#D97706" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (b): 真实实测时间线比例对比（左下方）                            -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="402" width="776" height="320" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="427" font-size="14" font-weight="700" fill="#0F172A">(b) Qwen3-14B 实测 TTFT 时间线比例对比（每批 4 请求 × 3584 前缀 + 64 后缀）</text>
+
+  <!-- 比例尺：x=160 对应 0ms，每 1000ms = 280px (2000ms = 560px -> x=720) -->
+  <g transform="translate(0, 0)">
+    <!-- 垂直辅助网格线 -->
+    <line x1="160" y1="448" x2="160" y2="686" stroke="#CBD5E1" stroke-width="1"/>
+    <line x1="300" y1="448" x2="300" y2="686" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="440" y1="448" x2="440" y2="686" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="580" y1="448" x2="580" y2="686" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+    <line x1="720" y1="448" x2="720" y2="686" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3,3"/>
+
+    <!-- 分组 1：Round 1 冷启动 -->
+    <text x="32" y="460" font-size="12" font-weight="700" fill="#334155">Round 1 冷启动（首次写入）</text>
+
+    <!-- L2 OFF R1: 1847.36 ms -> 517px -->
+    <text x="150" y="489" text-anchor="end" font-size="12" fill="#475569">L2 OFF (基线)</text>
+    <rect x="160" y="470" width="517" height="28" rx="4" fill="#94A3B8"/>
+    <text x="418" y="488" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Prefill 全量计算：1847.36 ms</text>
+
+    <!-- L2 ON R1: 1847 ms (517px) + 132.8 ms (37px) = 554px -->
+    <text x="150" y="527" text-anchor="end" font-size="12" font-weight="600" fill="#92400E">L2 ON (V1 同步)</text>
+    <rect x="160" y="508" width="517" height="28" rx="4" fill="#60A5FA"/>
+    <text x="418" y="526" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Prefill 全量计算：1847 ms</text>
+    <rect x="677" y="508" width="38" height="28" rx="3" fill="#F59E0B" stroke="#B45309" stroke-width="1.2"/>
+    <text x="723" y="526" font-size="12" font-weight="700" fill="#B45309">1980.15 ms</text>
+
+    <!-- Step 4 标注指向 +132.8ms -->
+    <path d="M 696 538 L 696 554 L 468 554" fill="none" stroke="#D97706" stroke-width="1.3" stroke-dasharray="3,2"/>
+    <rect x="278" y="544" width="430" height="22" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+    <text x="493" y="559" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">↑ 同步 D2H 阻塞 +132.8 ms (+7.2%) — Step 4 用双流异步将它完全藏掉！</text>
+
+    <!-- 分组 2：Round 2 原班回访 -->
+    <text x="32" y="592" font-size="12" font-weight="700" fill="#065F46">Round 2 原班回访（HBM L1 已全被驱逐）</text>
+
+    <!-- L2 OFF R2: 1870.23 ms -> 524px -->
+    <text x="150" y="621" text-anchor="end" font-size="12" fill="#B91C1C">L2 OFF (0% 命中)</text>
+    <rect x="160" y="602" width="524" height="28" rx="4" fill="#EF4444"/>
+    <text x="422" y="620" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">L1 全未命中 → 被迫全量重算 Prefill：1870.23 ms</text>
+
+    <!-- L2 ON R2: 132.34 ms -> 37px (94ms H2D = 26px + 38ms Suffix = 11px) -->
+    <text x="150" y="661" text-anchor="end" font-size="12" font-weight="700" fill="#065F46">L2 ON (100% 命中)</text>
+    <rect x="160" y="642" width="27" height="28" rx="3" fill="#059669"/>
+    <rect x="187" y="642" width="11" height="28" rx="2" fill="#3B82F6"/>
+    <!-- 突出加速徽章 -->
+    <line x1="200" y1="656" x2="216" y2="656" stroke="#059669" stroke-width="1.5"/>
+    <rect x="218" y="641" width="440" height="30" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.3"/>
+    <text x="438" y="660" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">仅 132.34 ms（H2D 94ms + 后缀 38ms）→ 提速 14.13×（延迟降 92.9%！）</text>
+
+    <!-- X轴刻度 -->
+    <text x="160" y="704" text-anchor="middle" font-size="11.5" fill="#64748B">0 ms</text>
+    <text x="300" y="704" text-anchor="middle" font-size="11.5" fill="#64748B">500 ms</text>
+    <text x="440" y="704" text-anchor="middle" font-size="11.5" fill="#64748B">1000 ms</text>
+    <text x="580" y="704" text-anchor="middle" font-size="11.5" fill="#64748B">1500 ms</text>
+    <text x="720" y="704" text-anchor="middle" font-size="11.5" fill="#64748B">2000 ms</text>
+  </g>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (c): 核心验收指标卡（右下方）                                    -->
+  <!-- ===================================================================== -->
+  <rect x="808" y="402" width="396" height="320" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="824" y="427" font-size="14" font-weight="700" fill="#0F172A">(c) Step 3 核心验收实测数据</text>
+
+  <!-- Card 1 -->
+  <rect x="824" y="444" width="364" height="58" rx="7" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="838" y="465" font-size="12" font-weight="600" fill="#475569">Round 2 有效前缀命中率（350 块）</text>
+  <text x="838" y="489" font-size="15" font-weight="700" fill="#059669">0.0%  →  100.0%</text>
+  <rect x="1044" y="468" width="132" height="24" rx="5" fill="#D1FAE5"/>
+  <text x="1110" y="484" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">L2 全命中 350/350</text>
+
+  <!-- Card 2 -->
+  <rect x="824" y="512" width="364" height="58" rx="7" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="838" y="533" font-size="12" font-weight="600" fill="#475569">Round 2 首字延迟 TTFT P50</text>
+  <text x="838" y="557" font-size="15" font-weight="700" fill="#059669">1870.2 ms → 132.3 ms</text>
+  <rect x="1064" y="536" width="112" height="24" rx="5" fill="#059669"/>
+  <text x="1120" y="552" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">14.13× 加速</text>
+
+  <!-- Card 3 -->
+  <rect x="824" y="580" width="364" height="58" rx="7" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="838" y="601" font-size="12" font-weight="600" fill="#475569">Round 2 整轮端到端 Wall Time</text>
+  <text x="838" y="625" font-size="15" font-weight="700" fill="#1D4ED8">13.81 s  →  2.97 s</text>
+  <rect x="1064" y="604" width="112" height="24" rx="5" fill="#2563EB"/>
+  <text x="1120" y="620" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">4.65× 加速</text>
+
+  <!-- Card 4 -->
+  <rect x="824" y="648" width="364" height="58" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" filter="url(#card-shadow)"/>
+  <text x="838" y="669" font-size="12" font-weight="600" fill="#475569">L1 命中 vs L2 回迁精度 &amp; 资源安全</text>
+  <text x="838" y="693" font-size="13.5" font-weight="700" fill="#0F172A">32/32 tok 逐位一致 · 0 泄漏</text>
+  <rect x="1096" y="672" width="80" height="24" rx="5" fill="#ECFDF5" stroke="#10B981" stroke-width="0.9"/>
+  <text x="1136" y="688" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">100% PASS</text>
+
+  <!-- 底部论文图注 -->
+  <text x="20" y="747" font-size="12" fill="#475569">
+    <tspan font-weight="700" fill="#0F172A">图 2：</tspan>M1 Step 3（V1 同步多级 KV Cache）执行闭环与 Qwen3-14B 实测性能拆解。Round 2 回迁 TTFT 暴降 14.13×（1870→132 ms），同时精准暴露了冷启动同步 D2H 的 +132.8 ms 阻塞开销，成为 Step 4 双流异步优化的直接靶子。
+  </text>
+</svg>
