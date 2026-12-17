@@ -6,6 +6,7 @@ from multiprocessing.shared_memory import SharedMemory
 
 from nanovllm.config import Config
 from nanovllm.engine.sequence import Sequence
+from nanovllm.engine.kv_offload import KVTransferPlan, ShmPinnedKVPool
 from nanovllm.models.qwen3 import Qwen3ForCausalLM
 from nanovllm.layers.sampler import Sampler
 from nanovllm.utils.context import set_context, get_context, reset_context
@@ -37,6 +38,9 @@ class ModelRunner:
             self.capture_cudagraph()
         torch.set_default_device("cpu")
         torch.set_default_dtype(default_dtype)
+        self.l2_pool: ShmPinnedKVPool | None = None
+        if config.enable_l2_kvcache:
+            self.allocate_l2_kv_cache()
 
         if self.world_size > 1:
             if rank == 0:
@@ -48,6 +52,9 @@ class ModelRunner:
                 self.loop()
 
     def exit(self):
+        if self.l2_pool is not None:
+            self.l2_pool.close()
+            self.l2_pool = None
         if self.world_size > 1:
             self.shm.close()
             dist.barrier()
@@ -122,6 +129,25 @@ class ModelRunner:
                 module.k_cache = self.kv_cache[:, layer_id, 0]
                 module.v_cache = self.kv_cache[:, layer_id, 1]
                 layer_id += 1
+
+    def allocate_l2_kv_cache(self):
+        config = self.config
+        hf_config = config.hf_config
+        num_kv_heads = hf_config.num_key_value_heads // self.world_size
+        head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
+        shm_name = f"{config.l2_shm_name}_r{self.rank}" if config.l2_shm_name else None
+        self.l2_pool = ShmPinnedKVPool.from_size_gb(
+            size_gb=config.l2_kvcache_size_gb,
+            num_layers=hf_config.num_hidden_layers,
+            block_size=self.block_size,
+            num_kv_heads=num_kv_heads,
+            head_dim=head_dim,
+            dtype=hf_config.dtype,
+            shm_name=shm_name,
+            create=True,
+            pin_memory=True,
+        )
+        config.l2_num_blocks = self.l2_pool.num_blocks
 
     def prepare_block_tables(self, seqs: list[Sequence]):
         max_len = max(len(seq.block_table) for seq in seqs)
@@ -214,11 +240,29 @@ class ModelRunner:
             graph.replay()
             return self.model.compute_logits(graph_vars["outputs"][:bs])
 
-    def run(self, seqs: list[Sequence], is_prefill: bool) -> list[int]:
+    def run(
+        self,
+        seqs: list[Sequence],
+        is_prefill: bool,
+        transfer_plan: KVTransferPlan | None = None,
+    ) -> list[int]:
+        # V1 Sync H2D Reload (L2 -> L1) on default stream: ordered strictly before Layer 0
+        if transfer_plan is not None and transfer_plan.h2d_ops and self.l2_pool is not None:
+            for l2_slot_id, hbm_block_id in transfer_plan.h2d_ops:
+                self.kv_cache[hbm_block_id].copy_(self.l2_pool.block_view(l2_slot_id), non_blocking=True)
+
         input_ids, positions = self.prepare_prefill(seqs) if is_prefill else self.prepare_decode(seqs)
         temperatures = self.prepare_sample(seqs) if self.rank == 0 else None
         logits = self.run_model(input_ids, positions, is_prefill)
+
+        # V1 Sync D2H Offload (L1 -> L2) after Prefill finishes writing full blocks
+        if transfer_plan is not None and transfer_plan.d2h_ops and self.l2_pool is not None:
+            for hbm_block_id, l2_slot_id in transfer_plan.d2h_ops:
+                self.l2_pool.block_view(l2_slot_id).copy_(self.kv_cache[hbm_block_id], non_blocking=True)
+
         token_ids = self.sampler(logits, temperatures).tolist() if self.rank == 0 else None
+        if transfer_plan is not None and transfer_plan.d2h_ops and self.l2_pool is not None:
+            torch.cuda.synchronize()
         reset_context()
         return token_ids
 
