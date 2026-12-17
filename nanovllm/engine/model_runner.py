@@ -112,12 +112,15 @@ class ModelRunner:
         block_bytes = 2 * hf_config.num_hidden_layers * self.block_size * num_kv_heads * head_dim * hf_config.dtype.itemsize
         config.num_kvcache_blocks = int(total * config.gpu_memory_utilization - used - peak + current) // block_bytes
         assert config.num_kvcache_blocks > 0
-        self.kv_cache = torch.empty(2, hf_config.num_hidden_layers, config.num_kvcache_blocks, self.block_size, num_kv_heads, head_dim)
+        # Block-First layout: [num_blocks, num_layers, 2, block_size, num_kv_heads, head_dim]
+        # Makes each full block (all layers K+V) contiguous for single-DMA H2D/D2H,
+        # and each (block, layer) K+V contiguous for layer-wise async offload.
+        self.kv_cache = torch.empty(config.num_kvcache_blocks, hf_config.num_hidden_layers, 2, self.block_size, num_kv_heads, head_dim)
         layer_id = 0
         for module in self.model.modules():
             if hasattr(module, "k_cache") and hasattr(module, "v_cache"):
-                module.k_cache = self.kv_cache[0, layer_id]
-                module.v_cache = self.kv_cache[1, layer_id]
+                module.k_cache = self.kv_cache[:, layer_id, 0]
+                module.v_cache = self.kv_cache[:, layer_id, 1]
                 layer_id += 1
 
     def prepare_block_tables(self, seqs: list[Sequence]):
