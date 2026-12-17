@@ -193,3 +193,13 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Local agent instructions / personal notes
+GEMINI.md
+
+# Nsight profiling binary artifacts (keep text/json summaries in git)
+*.nsys-rep
+*.sqlite
+*.qdrep
+*.qdstrm
+*.ncu-rep

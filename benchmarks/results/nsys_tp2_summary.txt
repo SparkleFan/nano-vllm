@@ -1,0 +1,36 @@
+=== Nsight Systems Trace Analysis: /mnt/data1/fanfeimeng/nano-vllm/benchmarks/results/nsys_tp2_comm.sqlite ===
+Devices captured in kernel table: [0, 1] (reporting deviceId=0)
+
+--- [1] Phase Summary (GPU 0) ---
+
+Phase: phaseA_tp2_bs1_in512_out16
+  Wall= 292.90 ms | GPU_Active= 257.73 ms ( 88.0%) | CPU/Sync_Bubble= 35.17 ms (12.0%)
+    GEMM_Linear     :  163.31 ms ( 63.4% of kernel time,  2576 launches)
+    NCCL_Comm       :   63.94 ms ( 24.8% of kernel time,  1312 launches)
+    FlashAttention  :   11.68 ms (  4.5% of kernel time,  1240 launches)
+    RMSNorm         :   10.06 ms (  3.9% of kernel time,  2576 launches)
+    SiLU_Mul        :    1.65 ms (  0.6% of kernel time,   640 launches)
+    RoPE            :    2.80 ms (  1.1% of kernel time,  1280 launches)
+    Store_KVCache   :    1.17 ms (  0.5% of kernel time,   640 launches)
+    Sampler         :    2.49 ms (  1.0% of kernel time,    48 launches)
+    Other           :    0.63 ms (  0.2% of kernel time,   239 launches)
+
+Phase: phaseB_tp2_bs16_in512_out16
+  Wall=1207.80 ms | GPU_Active=1160.12 ms ( 96.1%) | CPU/Sync_Bubble= 47.68 ms ( 3.9%)
+    GEMM_Linear     :  537.16 ms ( 46.3% of kernel time,  3776 launches)
+    NCCL_Comm       :  544.40 ms ( 46.9% of kernel time,  1312 launches)
+    FlashAttention  :   26.16 ms (  2.3% of kernel time,  1240 launches)
+    RMSNorm         :   29.01 ms (  2.5% of kernel time,  2576 launches)
+    SiLU_Mul        :   10.75 ms (  0.9% of kernel time,   640 launches)
+    RoPE            :    6.37 ms (  0.5% of kernel time,  1280 launches)
+    Store_KVCache   :    1.87 ms (  0.2% of kernel time,   640 launches)
+    Sampler         :    2.72 ms (  0.2% of kernel time,    48 launches)
+    Other           :    1.69 ms (  0.1% of kernel time,   254 launches)
+
+--- [2] Representative Per-Step Breakdown (Prefill vs Steady Decode) ---
+  [phaseA_tp2_bs1_in512_out16 | prefill_step0   ] Wall= 82.50ms | GPU= 70.64ms (85.6%) | Bubble=11.86ms | GEMM_Linear=30.51ms(43.2%), NCCL_Comm=36.18ms(51.2%), FlashAttention=1.26ms(1.8%), RMSNorm=1.45ms(2.1%), SiLU_Mul=0.51ms(0.7%), RoPE=0.37ms(0.5%), Store_KVCache=0.12ms(0.2%), Sampler=0.16ms(0.2%), Other=0.09ms(0.1%)
+  [phaseA_tp2_bs1_in512_out16 | decode avg(n=13)] Wall= 14.03ms | GPU= 12.53ms (89.3%) | Bubble= 1.50ms | GEMM_Linear=8.85ms(70.7%), NCCL_Comm=1.91ms(15.2%), FlashAttention=0.69ms(5.5%), RMSNorm=0.57ms(4.6%), SiLU_Mul=0.08ms(0.6%), RoPE=0.16ms(1.3%), Store_KVCache=0.07ms(0.6%), Sampler=0.16ms(1.2%), Other=0.04ms(0.3%)
+      -> Avg NCCL launches per decode step: 82.0 (avg 23.3 us/launch)
+  [phaseB_tp2_bs16_in512_out16 | prefill_step0   ] Wall=928.52ms | GPU=901.77ms (97.1%) | Bubble=26.75ms | GEMM_Linear=388.76ms(43.1%), NCCL_Comm=472.48ms(52.4%), FlashAttention=7.53ms(0.8%), RMSNorm=18.35ms(2.0%), SiLU_Mul=9.53ms(1.1%), RoPE=3.44ms(0.4%), Store_KVCache=0.69ms(0.1%), Sampler=0.17ms(0.0%), Other=0.81ms(0.1%)
+  [phaseB_tp2_bs16_in512_out16 | decode avg(n=13)] Wall= 18.61ms | GPU= 17.23ms (92.6%) | Bubble= 1.38ms | GEMM_Linear=9.89ms(57.4%), NCCL_Comm=4.81ms(27.9%), FlashAttention=1.24ms(7.2%), RMSNorm=0.71ms(4.1%), SiLU_Mul=0.08ms(0.5%), RoPE=0.20ms(1.1%), Store_KVCache=0.08ms(0.4%), Sampler=0.17ms(1.0%), Other=0.06ms(0.3%)
+      -> Avg NCCL launches per decode step: 82.0 (avg 58.6 us/launch)

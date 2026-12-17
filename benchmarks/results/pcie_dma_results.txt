@@ -1,0 +1,45 @@
+# M0 Hardware Microbenchmark Results: 4x NVIDIA A800 80GB PCIe
+# Captured: 2026-12-13
+# Script: benchmarks/pcie_dma_bench.py
+
+PyTorch 2.6.0+cu124, CUDA 12.4, GPUs: 4
+  GPU 0: NVIDIA A800 80GB PCIe
+  GPU 1: NVIDIA A800 80GB PCIe
+  GPU 2: NVIDIA A800 80GB PCIe
+  GPU 3: NVIDIA A800 80GB PCIe
+
+=== [Exp A] Single-GPU (GPU 0) H2D / D2H Bandwidth (256 MB) ===
+Host Memory Type                   |   H2D GB/s     (ms) |   D2H GB/s     (ms)
+--------------------------------------------------------------------------------
+Pageable (malloc)                  |      11.58    23.19 |      19.13    14.03
+PyTorch Pinned (cudaHostAlloc)     |      25.09    10.70 |      25.93    10.35
+/dev/shm mmap (UNPINNED)           |      10.85    24.74 |      19.19    13.99
+/dev/shm + cudaHostRegister        |      25.13    10.68 |      25.90    10.36
+
+=== [Exp B] Transfer Granularity Sweep (/dev/shm + cudaHostRegister, Qwen3-14B KV sizes) ===
+   Size Meaning                            |  H2D GB/s     (ms) |  D2H GB/s     (ms)
+--------------------------------------------------------------------------------------
+    1MB 1 layer x 1 block (256 tok)        |     23.28    0.045 |     22.48    0.047
+    4MB 4 layers x 1 block                 |     24.42    0.172 |     25.67    0.163
+   10MB 10 layers x 1 block                |     25.00    0.419 |     25.87    0.405
+   40MB 40 layers x 1 block (full block)   |     25.10    1.671 |     25.88    1.621
+  160MB 40 layers x 4 blocks (1K prompt)   |     25.12    6.678 |     25.91    6.476
+  640MB 40 layers x 16 blocks (4K prompt)  |     25.13   26.704 |     25.92   25.892
+
+=== [Exp C] Multi-GPU Concurrent PCIe Bandwidth (4 GPUs, 256 MB/GPU, /dev/shm Pinned) ===
+Concurrency Pattern                | Avg/GPU GB/s | Aggregate GB/s | Iter (ms)
+------------------------------------------------------------------------------
+1 GPU  D2H                         |        26.97 |          26.97 |      9.95
+2 GPUs D2H                         |        26.94 |          53.88 |      9.96
+4 GPUs D2H (all write SHM)         |        26.92 |         107.66 |      9.97
+1 GPU  H2D                         |        26.16 |          26.16 |     10.26
+2 GPUs H2D                         |        26.08 |          52.16 |     10.29
+4 GPUs H2D (all read  SHM)         |        25.98 |         103.90 |     10.33
+1P3D (GPU0 D2H + GPU1-3 H2D)       |        25.95 |         103.79 |     10.35
+2P2D (GPU0-1 D2H + GPU2-3 H2D)     |        25.91 |         103.66 |     10.36
+
+=== [Exp D] Layer-wise Compute-DMA Overlap (Simulating Qwen3-14B 2K-tok Prefill, 40 layers) ===
+Compute Only (40 layers):         60.22 ms
+DMA Only     (320 MB D2H):        15.48 ms  (20.68 GB/s)
+Serial       (Compute + DMA):     74.70 ms  (extra +14.49 ms)
+Layer-wise Overlap (2 streams):   61.21 ms  (extra +0.99 ms, DMA hidden: 93.6%)
