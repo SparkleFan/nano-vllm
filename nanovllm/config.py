@@ -19,6 +19,7 @@ class Config:
     enable_l2_kvcache: bool = False
     l2_kvcache_size_gb: float = 16.0
     l2_shm_name: str | None = None
+    l2_async_offload: bool = True
     l2_num_blocks: int = 0
 
     def __post_init__(self):

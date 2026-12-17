@@ -13,6 +13,7 @@ class Block:
         self.ref_count = 0
         self.hash = -1
         self.token_ids = []
+        self.offload_event = None  # CUDA Event for in-flight async D2H from this HBM block
 
     def update(self, hash: int, token_ids: list[int]):
         self.hash = hash
@@ -22,6 +23,7 @@ class Block:
         self.ref_count = 1
         self.hash = -1
         self.token_ids = []
+        self.offload_event = None
 
 
 class BlockManager:
@@ -48,6 +50,11 @@ class BlockManager:
         block_id = self.free_block_ids.popleft()
         block = self.blocks[block_id]
         assert block.ref_count == 0
+        # WAR guard: ensure any in-flight async D2H reading this HBM block has finished before overwrite
+        if block.offload_event is not None:
+            if not block.offload_event.query():
+                block.offload_event.synchronize()
+            block.offload_event = None
         if block.hash != -1 and self.hash_to_block_id.get(block.hash) == block_id:
             del self.hash_to_block_id[block.hash]
         block.reset()

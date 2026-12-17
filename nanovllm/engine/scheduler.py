@@ -104,9 +104,14 @@ class Scheduler:
         if transfer_plan is not None and self.block_manager.l2_manager is not None:
             l2 = self.block_manager.l2_manager
             for l2_slot_id, _ in transfer_plan.h2d_ops:
+                if transfer_plan.h2d_event is not None:
+                    l2.slots[l2_slot_id].in_use_event = transfer_plan.h2d_event
                 l2.unpin(l2_slot_id)
+            if transfer_plan.d2h_event is not None:
+                for hbm_block_id, _ in transfer_plan.d2h_ops:
+                    self.block_manager.blocks[hbm_block_id].offload_event = transfer_plan.d2h_event
             for l2_slot_id, block_hash, block_tokens in self._pending_d2h_meta:
-                l2.commit_slot(l2_slot_id, block_hash, block_tokens)
+                l2.commit_slot(l2_slot_id, block_hash, block_tokens, ready_event=transfer_plan.d2h_event)
             self._pending_d2h_meta = []
 
         for seq, token_id in zip(seqs, token_ids):
