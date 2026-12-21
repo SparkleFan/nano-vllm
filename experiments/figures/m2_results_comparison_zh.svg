@@ -1,0 +1,294 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" width="1440" height="880" font-family="'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', 'Inter', -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-2%" y="-2%" width="104%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <linearGradient id="redBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+    <linearGradient id="blueBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="tealBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="amberBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="slateBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="purpleBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas background -->
+  <rect width="1440" height="880" fill="url(#bgGrad)"/>
+
+  <!-- Header Banner -->
+  <rect x="24" y="18" width="1392" height="72" rx="10" fill="#0f172a"/>
+  <text x="48" y="49" fill="#f8fafc" font-size="21" font-weight="700">M2 实测结果总览：4×A800 PCIe 跨进程零拷贝 PD 分离（xPyD）系统性能验证</text>
+  <text x="48" y="74" fill="#94a3b8" font-size="13.5">模型：Qwen3-14B (BF16) ｜ 硬件：4×A800 80GB PCIe（全 SYS / 无 NVLink）+ /dev/shm Pinned 零拷贝池 ｜ 所有基线与 M0 同口径对齐</text>
+  <!-- Top right KPI pills -->
+  <rect x="1032" y="31" width="116" height="44" rx="7" fill="#064e3b" stroke="#10b981" stroke-width="1"/>
+  <text x="1090" y="50" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="700">ITL P99 -96.2%</text>
+  <text x="1090" y="67" text-anchor="middle" fill="#d1fae5" font-size="12">557.4 → 21.0 ms</text>
+
+  <rect x="1158" y="31" width="120" height="44" rx="7" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1"/>
+  <text x="1218" y="50" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="700">4,285 tok/s</text>
+  <text x="1218" y="67" text-anchor="middle" fill="#dbeafe" font-size="12">+68.4% vs TP=4</text>
+
+  <rect x="1288" y="31" width="114" height="44" rx="7" fill="#4c1d95" stroke="#a78bfa" stroke-width="1"/>
+  <text x="1345" y="50" text-anchor="middle" fill="#ddd6fe" font-size="14" font-weight="700">DMA 99.9%</text>
+  <text x="1345" y="67" text-anchor="middle" fill="#ede9fe" font-size="12">双端零阻塞重叠</text>
+
+  <!-- ==================== PANEL (a): Exp 1 PD Interference ==================== -->
+  <rect x="24" y="106" width="684" height="366" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <text x="44" y="135" fill="#0f172a" font-size="16" font-weight="700">(a) 实验一：PD 混跑干扰消除（16 路稳态 Decode + 4×3.8K 突发长 Prefill）</text>
+  <text x="44" y="156" fill="#64748b" font-size="12.5">对比指标：在线 Victim 序列的 All ITL P99 / Steady ITL Max 与 TPOT Mean（越低越好）</text>
+
+  <!-- Horizontal bar chart (linear scale with visual emphasis, max 600ms -> width 420px => 0.70 px/ms) -->
+  <!-- Gridlines -->
+  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+    <line x1="210" y1="176" x2="210" y2="372"/>
+    <line x1="350" y1="176" x2="350" y2="372"/>
+    <line x1="490" y1="176" x2="490" y2="372"/>
+    <line x1="630" y1="176" x2="630" y2="372"/>
+  </g>
+  <text x="210" y="389" text-anchor="middle" fill="#64748b" font-size="12">0 ms</text>
+  <text x="350" y="389" text-anchor="middle" fill="#64748b" font-size="12">200 ms</text>
+  <text x="490" y="389" text-anchor="middle" fill="#64748b" font-size="12">400 ms</text>
+  <text x="630" y="389" text-anchor="middle" fill="#64748b" font-size="12">600 ms</text>
+
+  <!-- Row 1: M0 Colocated -->
+  <text x="198" y="204" text-anchor="end" fill="#0f172a" font-size="13" font-weight="700">M0 Colocated</text>
+  <text x="198" y="221" text-anchor="end" fill="#64748b" font-size="12">(TP=1 混跑基线)</text>
+  <rect x="210" y="187" width="390" height="28" rx="4" fill="url(#redBar)"/>
+  <text x="608" y="206" fill="#b91c1c" font-size="13" font-weight="700">557.4 ms</text>
+  <text x="220" y="206" fill="#ffffff" font-size="12" font-weight="600">Prefill 抢占锁死 Decode 27.3×（Max 558.0 ms）</text>
+  <text x="212" y="232" fill="#dc2626" font-size="12">TPOT Mean: 36.78 ms (+82.7%) ｜ 4×3.8K TTFT: 527.0 ms</text>
+
+  <!-- Row 2: M2 1P1D -->
+  <text x="198" y="272" text-anchor="end" fill="#0f172a" font-size="13" font-weight="700">M2 1P1D 分离</text>
+  <text x="198" y="289" text-anchor="end" fill="#64748b" font-size="12">(2×A800 最小部署)</text>
+  <rect x="210" y="255" width="18.3" height="28" rx="4" fill="url(#blueBar)"/>
+  <text x="238" y="274" fill="#1d4ed8" font-size="13.5" font-weight="700">26.20 ms（降 95.3%，21.3×↓）</text>
+  <text x="212" y="300" fill="#334155" font-size="12">Steady Max: 26.20 ms ｜ TPOT: 23.05 ms ｜ 4×3.8K TTFT: 481.1 ms</text>
+
+  <!-- Row 3: M2 1P3D -->
+  <text x="198" y="340" text-anchor="end" fill="#0f172a" font-size="13" font-weight="700">M2 1P3D 分离</text>
+  <text x="198" y="357" text-anchor="end" fill="#64748b" font-size="12">(4×A800 交互SLA)</text>
+  <rect x="210" y="323" width="14.7" height="28" rx="4" fill="url(#tealBar)"/>
+  <text x="234" y="342" fill="#047857" font-size="13.5" font-weight="700">20.99 ms（降 96.2%，26.6×↓）</text>
+  <text x="212" y="368" fill="#065f46" font-size="12" font-weight="600">Steady Max: 21.27 ms ｜ TPOT: 19.70 ms (1.87×↑) ｜ 4×3.8K TTFT: 486.6 ms</text>
+
+  <!-- Bottom callout box Panel (a) -->
+  <rect x="44" y="405" width="644" height="52" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
+  <text x="58" y="427" fill="#065f46" font-size="12.5" font-weight="700">真实重叠验证（Overlap Proof）</text>
+  <text x="58" y="446" fill="#047857" font-size="12">4 条 3.8K 长 Prefill 窗口 [0.70–1.19, 1.30–1.79, 1.90–2.39, 2.50–2.99]s 100% 落入 Victim Decode [0.31, 3.67]s 内，零抢占！</text>
+
+  <!-- ==================== PANEL (b): Exp 2 4-GPU Throughput vs TP=4 ==================== -->
+  <rect x="732" y="106" width="684" height="366" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <text x="752" y="135" fill="#0f172a" font-size="16" font-weight="700">(b) 实验二：4×A800 吞吐扩展与尾停顿（in=512, out=256，同台 TP=4 对照）</text>
+  <text x="752" y="156" fill="#64748b" font-size="12.5">指标：生成吞吐 Gen Throughput (tok/s) 与 BS=256 尾延迟（消除 82 次/步 PCIe AllReduce 通信墙）</text>
+
+  <!-- Legend -->
+  <rect x="752" y="168" width="14" height="12" rx="2" fill="url(#slateBar)"/>
+  <text x="772" y="179" fill="#334155" font-size="12">Colocated TP=4（82×NCCL/步）</text>
+  <rect x="974" y="168" width="14" height="12" rx="2" fill="url(#blueBar)"/>
+  <text x="994" y="179" fill="#334155" font-size="12">M2 1P3D（零 NCCL）</text>
+  <rect x="1136" y="168" width="14" height="12" rx="2" fill="url(#tealBar)"/>
+  <text x="1156" y="179" fill="#065f46" font-size="12" font-weight="700">M2 2P2D（热感知，最优）</text>
+
+  <!-- Bar chart area: y=370 baseline, height 165px -> max 4500 tok/s (0.03667 px per tok/s) -->
+  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3">
+    <line x1="806" y1="370" x2="1392" y2="370" stroke-dasharray="0" stroke="#94a3b8"/>
+    <line x1="806" y1="315" x2="1392" y2="315"/>
+    <line x1="806" y1="260" x2="1392" y2="260"/>
+    <line x1="806" y1="205" x2="1392" y2="205"/>
+  </g>
+  <text x="798" y="374" text-anchor="end" fill="#64748b" font-size="12">0</text>
+  <text x="798" y="319" text-anchor="end" fill="#64748b" font-size="12">1,500</text>
+  <text x="798" y="264" text-anchor="end" fill="#64748b" font-size="12">3,000</text>
+  <text x="798" y="209" text-anchor="end" fill="#64748b" font-size="12">4,500</text>
+
+  <!-- BS=64 group: x=838, 886, 934 (width=40) -->
+  <!-- TP4=1844 -> h=67.6, y=302.4; 1P3D=1766 -> h=64.8, y=305.2; 2P2D=2079 -> h=76.2, y=293.8 -->
+  <rect x="838" y="302.4" width="40" height="67.6" rx="4" fill="url(#slateBar)"/>
+  <text x="858" y="296" text-anchor="middle" fill="#475569" font-size="12">1,844</text>
+  <rect x="886" y="305.2" width="40" height="64.8" rx="4" fill="url(#blueBar)"/>
+  <text x="906" y="299" text-anchor="middle" fill="#1d4ed8" font-size="12">1,766</text>
+  <rect x="934" y="293.8" width="40" height="76.2" rx="4" fill="url(#tealBar)"/>
+  <text x="954" y="287" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="700">2,079</text>
+  <text x="906" y="389" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">BS=64</text>
+
+  <!-- BS=128 group: x=1032, 1080, 1128 -->
+  <!-- TP4=2170 -> h=79.6, y=290.4; 1P3D=2453 -> h=89.9, y=280.1; 2P2D=3110 -> h=114.0, y=256.0 -->
+  <rect x="1032" y="290.4" width="40" height="79.6" rx="4" fill="url(#slateBar)"/>
+  <text x="1052" y="284" text-anchor="middle" fill="#475569" font-size="12">2,170</text>
+  <rect x="1080" y="280.1" width="40" height="89.9" rx="4" fill="url(#blueBar)"/>
+  <text x="1100" y="274" text-anchor="middle" fill="#1d4ed8" font-size="12">2,453</text>
+  <rect x="1128" y="256.0" width="40" height="114.0" rx="4" fill="url(#tealBar)"/>
+  <text x="1148" y="249" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="700">3,110</text>
+  <text x="1148" y="234" text-anchor="middle" fill="#059669" font-size="12" font-weight="700">+43.3%</text>
+  <text x="1100" y="389" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">BS=128</text>
+
+  <!-- BS=256 group: x=1226, 1274, 1322 -->
+  <!-- TP4=2545 -> h=93.3, y=276.7; 1P3D=3062 -> h=112.3, y=257.7; 2P2D=4285 -> h=157.1, y=212.9 -->
+  <rect x="1226" y="276.7" width="40" height="93.3" rx="4" fill="url(#slateBar)"/>
+  <text x="1246" y="270" text-anchor="middle" fill="#475569" font-size="12">2,545</text>
+  <rect x="1274" y="257.7" width="40" height="112.3" rx="4" fill="url(#blueBar)"/>
+  <text x="1294" y="251" text-anchor="middle" fill="#1d4ed8" font-size="12">3,062</text>
+  <rect x="1322" y="212.9" width="40" height="157.1" rx="4" fill="url(#tealBar)"/>
+  <text x="1342" y="206" text-anchor="middle" fill="#047857" font-size="13" font-weight="700">4,285</text>
+  <text x="1342" y="191" text-anchor="middle" fill="#059669" font-size="12" font-weight="700">+68.4%!</text>
+  <text x="1294" y="389" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">BS=256</text>
+
+  <!-- Bottom callout box Panel (b) -->
+  <rect x="752" y="405" width="644" height="52" rx="7" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="766" y="427" fill="#1e3a8a" font-size="12.5" font-weight="700">BS=256 全指标碾压（2P2D vs Colocated TP=4）</text>
+  <text x="766" y="446" fill="#1e40af" font-size="12">总吞吐 12,855 vs 7,634 (+68.4%) ｜ TTFT P50 4.05s vs 7.77s (1.92×) ｜ ITL Max 36.2 ms vs 11,959 ms (降 331×!)</text>
+
+  <!-- ==================== PANEL (c): Exp 3 Adaptive xPyD Ratio Ablation ==================== -->
+  <rect x="24" y="488" width="684" height="372" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <text x="44" y="517" fill="#0f172a" font-size="16" font-weight="700">(c) 实验三：xPyD 自适应配比消融（1P3D vs 2P2D vs 3P1D）</text>
+  <text x="44" y="538" fill="#64748b" font-size="12.5">闭环验证 N_P/N_D = (L_in/L_out)·(C_D/C_P)：三类负载下不同配比各居帕累托最优</text>
+
+  <!-- 3 clean regime cards inside Panel (c) -->
+  <!-- Card 1: Gen-heavy -->
+  <rect x="44" y="554" width="204" height="232" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="44" y="554" width="204" height="34" rx="8" fill="#1d4ed8"/>
+  <rect x="44" y="576" width="204" height="12" fill="#1d4ed8"/>
+  <text x="146" y="576" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">生成重型（0.5:1）</text>
+  <text x="146" y="606" text-anchor="middle" fill="#475569" font-size="12">192 × (in=256 / out=512)</text>
+
+  <rect x="54" y="618" width="184" height="44" rx="5" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="64" y="636" fill="#1e3a8a" font-size="12.5" font-weight="700">1P3D ★ SLA 唯一达标</text>
+  <text x="64" y="654" fill="#1d4ed8" font-size="12">5,081 tok/s | P99 28.4ms</text>
+
+  <text x="60" y="683" fill="#334155" font-size="12" font-weight="600">2P2D：5,288 tok/s</text>
+  <text x="60" y="700" fill="#64748b" font-size="12">ITL P99 33.3ms (超30ms)</text>
+  <text x="60" y="726" fill="#334155" font-size="12" font-weight="600">3P1D：3,874 tok/s</text>
+  <text x="60" y="743" fill="#dc2626" font-size="12">ITL P99 50.4ms (D过载)</text>
+  <text x="60" y="773" fill="#1e40af" font-size="12" font-weight="700">3D 稳态上限 ~7.2K tok/s</text>
+
+  <!-- Card 2: Balanced -->
+  <rect x="264" y="554" width="204" height="232" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="264" y="554" width="204" height="34" rx="8" fill="#059669"/>
+  <rect x="264" y="576" width="204" height="12" fill="#059669"/>
+  <text x="366" y="576" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">均衡对话（3.0:1）</text>
+  <text x="366" y="606" text-anchor="middle" fill="#475569" font-size="12">160 × (in=768 / out=256)</text>
+
+  <rect x="274" y="618" width="184" height="44" rx="5" fill="#d1fae5" stroke="#10b981" stroke-width="1.2"/>
+  <text x="284" y="636" fill="#064e3b" font-size="12.5" font-weight="700">2P2D ★ 全面吞吐冠军</text>
+  <text x="284" y="654" fill="#047857" font-size="12">2,849 tok/s | Wall 14.4s</text>
+
+  <text x="280" y="683" fill="#334155" font-size="12" font-weight="600">1P3D：1,952 tok/s</text>
+  <text x="280" y="700" fill="#dc2626" font-size="12">P 瓶颈 (TTFT 7.89s)</text>
+  <text x="280" y="726" fill="#334155" font-size="12" font-weight="600">3P1D：2,601 tok/s</text>
+  <text x="280" y="743" fill="#dc2626" font-size="12">ITL P99 50.4ms (+57%)</text>
+  <text x="280" y="773" fill="#065f46" font-size="12" font-weight="700">比 1P3D 吞吐高 +46.0%</text>
+
+  <!-- Card 3: Prefill-heavy -->
+  <rect x="484" y="554" width="204" height="232" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="484" y="554" width="204" height="34" rx="8" fill="#d97706"/>
+  <rect x="484" y="576" width="204" height="12" fill="#d97706"/>
+  <text x="586" y="576" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700">长文 RAG（56:1）</text>
+  <text x="586" y="606" text-anchor="middle" fill="#475569" font-size="12">48 × (in=3584 / out=64)</text>
+
+  <rect x="494" y="618" width="184" height="44" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="504" y="636" fill="#78350f" font-size="12.5" font-weight="700">3P1D ★ 近线性 2.75×</text>
+  <text x="504" y="654" fill="#b45309" font-size="12">18.9K P-tok/s | 4.01s</text>
+
+  <text x="500" y="683" fill="#334155" font-size="12" font-weight="600">2P2D：13.4K P-tok/s</text>
+  <text x="500" y="700" fill="#64748b" font-size="12">1.95× (TTFT 6.00s)</text>
+  <text x="500" y="726" fill="#334155" font-size="12" font-weight="600">1P3D：6.89K P-tok/s</text>
+  <text x="500" y="743" fill="#dc2626" font-size="12">1.00× (TTFT 11.84s)</text>
+  <text x="500" y="773" fill="#92400e" font-size="12" font-weight="700">TTFT 提速 2.96×，P99 24ms</text>
+
+  <!-- Bottom formula bar Panel (c) -->
+  <rect x="44" y="798" width="644" height="46" rx="7" fill="#fefce8" stroke="#fde047" stroke-width="1"/>
+  <text x="58" y="818" fill="#713f12" font-size="12.5" font-weight="700">工程决策与热感知发现（Thermal-Aware Placement）</text>
+  <text x="58" y="836" fill="#854d0e" font-size="12">2P2D 将持久 Decode 绑定至冷区 GPU 1/3 (48–52°C) 后消除热区 GPU 2 降频，BS=256 吞吐 3,750 → 4,285 tok/s (+14.3%)</text>
+
+  <!-- ==================== PANEL (d): Nsight Systems Hardware Proof ==================== -->
+  <rect x="732" y="488" width="684" height="372" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <text x="752" y="517" fill="#0f172a" font-size="16" font-weight="700">(d) Nsight Systems 硬件时间线：双卡零干扰 + 根治 Copy Engine 队头阻塞</text>
+  <text x="752" y="538" fill="#64748b" font-size="12.5">1P1D 双进程 CUPTI 精确时间戳（2.24 s 窗口：16 路 Decode + 2 条突发 3.8K 长 Prefill，零 NCCL）</text>
+
+  <!-- Timeline Box -->
+  <rect x="752" y="552" width="644" height="192" rx="8" fill="#0f172a"/>
+
+  <!-- Time axis labels (0..2240ms mapped to x=865..1375 => 510px => 0.2277 px/ms) -->
+  <text x="865" y="571" fill="#94a3b8" font-size="12">0 ms</text>
+  <text x="1024" y="571" fill="#94a3b8" font-size="12">700 ms</text>
+  <text x="1172" y="571" fill="#94a3b8" font-size="12">1350 ms</text>
+  <text x="1352" y="571" fill="#94a3b8" font-size="12">2240 ms</text>
+  <line x1="865" y1="578" x2="1375" y2="578" stroke="#334155" stroke-width="1"/>
+
+  <!-- Track 1: P-GPU Compute (Stream 7) -->
+  <text x="764" y="601" fill="#e2e8f0" font-size="12" font-weight="700">P-GPU S7</text>
+  <text x="764" y="616" fill="#94a3b8" font-size="12">Prefill 计算</text>
+  <!-- Burst 0: 0..480ms (w=109), Burst 1: 700..1173ms (x=1024, w=108), Burst 2: 1348..1827ms (x=1172, w=109) -->
+  <rect x="865" y="588" width="109" height="24" rx="4" fill="#3b82f6"/>
+  <text x="919" y="604" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">16×256</text>
+  <rect x="1024" y="588" width="108" height="24" rx="4" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/>
+  <text x="1078" y="604" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">3.8K #1</text>
+  <rect x="1172" y="588" width="109" height="24" rx="4" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/>
+  <text x="1226" y="604" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">3.8K #2</text>
+  <text x="1290" y="604" fill="#93c5fd" font-size="12">Decode=0</text>
+
+  <!-- Track 2: P-GPU Layer-wise D2H (Stream 13) -->
+  <text x="764" y="638" fill="#c4b5fd" font-size="12" font-weight="700">P-GPU S13</text>
+  <text x="764" y="653" fill="#94a3b8" font-size="12">逐层 D2H</text>
+  <rect x="867" y="626" width="105" height="18" rx="3" fill="url(#purpleBar)"/>
+  <rect x="1026" y="626" width="104" height="18" rx="3" fill="url(#purpleBar)"/>
+  <rect x="1174" y="626" width="105" height="18" rx="3" fill="url(#purpleBar)"/>
+  <text x="1290" y="640" fill="#ddd6fe" font-size="12" font-weight="700">99.6% 重叠</text>
+
+  <!-- Divider between P-GPU and D-GPU -->
+  <line x1="762" y1="664" x2="1384" y2="664" stroke="#475569" stroke-width="1" stroke-dasharray="4,3"/>
+
+  <!-- Track 3: D-GPU Decode CUDA Graph (Stream 7) -->
+  <text x="764" y="688" fill="#6ee7b7" font-size="12" font-weight="700">D-GPU S7</text>
+  <text x="764" y="703" fill="#94a3b8" font-size="12">CUDA Graph</text>
+  <!-- Continuous Decode from 500ms (x=979) to 2238ms (x=1375) -> width=396 -->
+  <rect x="979" y="675" width="396" height="24" rx="4" fill="#10b981"/>
+  <text x="1177" y="691" text-anchor="middle" fill="#022c22" font-size="12" font-weight="700">纯 Decode CUDA Graph 持续满载 96.7%（Prefill=0, NCCL=0）</text>
+
+  <!-- Track 4: D-GPU Paced H2D (Stream 17) -->
+  <text x="764" y="726" fill="#fcd34d" font-size="12" font-weight="700">D-GPU S17</text>
+  <text x="764" y="740" fill="#94a3b8" font-size="12">Paced H2D</text>
+  <rect x="974" y="713" width="8" height="18" rx="2" fill="#f59e0b"/>
+  <!-- Two paced 2-chunk H2Ds right after 3.8K #1 (x=1134) and #2 (x=1283) -->
+  <rect x="1134" y="713" width="12" height="18" rx="2" fill="#f59e0b"/>
+  <rect x="1149" y="713" width="10" height="18" rx="2" fill="#f59e0b"/>
+  <rect x="1283" y="713" width="12" height="18" rx="2" fill="#f59e0b"/>
+  <rect x="1298" y="713" width="10" height="18" rx="2" fill="#f59e0b"/>
+  <text x="1166" y="727" fill="#fde68a" font-size="12">8+7 块节流</text>
+  <text x="1314" y="727" fill="#fde68a" font-size="12" font-weight="700">99.9% 重叠</text>
+
+  <!-- Before vs After Paced H2D comparison boxes -->
+  <rect x="752" y="756" width="314" height="88" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
+  <text x="766" y="777" fill="#991b1b" font-size="12.5" font-weight="700">修复前：Copy Engine FIFO 队头阻塞</text>
+  <text x="766" y="797" fill="#7f1d1d" font-size="12">15 块 600 MiB 提前堵死 H2D 队列，导致</text>
+  <text x="766" y="814" fill="#7f1d1d" font-size="12">prepare_decode 256B 元数据被卡 24.1 ms</text>
+  <text x="766" y="833" fill="#b91c1c" font-size="12.5" font-weight="700">D 端 H2D 重叠 0.0% ｜ ITL Max 44.0 ms</text>
+
+  <rect x="1078" y="756" width="318" height="88" rx="7" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+  <text x="1092" y="777" fill="#065f46" font-size="12.5" font-weight="700">修复后：Post-Graph Paced H2D (≤8块/步)</text>
+  <text x="1092" y="797" fill="#064e3b" font-size="12">在 graph.replay() 发射后、.tolist() 同步前</text>
+  <text x="1092" y="814" fill="#064e3b" font-size="12">分片派发 320 MiB (~12.8 ms &lt; 20 ms 步长)</text>
+  <text x="1092" y="833" fill="#047857" font-size="12.5" font-weight="700">D 端 H2D 重叠 99.9% ｜ ITL Max 25.1 ms</text>
+</svg>
