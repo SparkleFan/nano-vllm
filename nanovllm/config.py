@@ -21,6 +21,13 @@ class Config:
     l2_shm_name: str | None = None
     l2_async_offload: bool = True
     l2_num_blocks: int = 0
+    # M2 Disaggregated Prefill-Decode (xPyD) settings
+    pd_role: str = "colocated"              # "colocated" | "prefill" | "decode"
+    pd_shm_name: str | None = None          # P-Worker's outgoing /dev/shm pool name (create=True)
+    pd_transfer_gb: float = 12.0            # Outgoing /dev/shm pool size per P-Worker
+    pd_remote_shms: dict[int, tuple[str, int]] | None = None  # D-Worker: p_id -> (shm_name, num_blocks)
+    pd_num_transfer_blocks: int = 0         # Populated by P-Worker ModelRunner
+    dist_port: int = 2333                   # Unique port per independent TP=1 worker process
 
     def __post_init__(self):
         assert os.path.isdir(self.model)

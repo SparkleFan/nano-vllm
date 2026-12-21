@@ -183,6 +183,14 @@ class BlockManager:
     def can_append(self, seq: Sequence) -> bool:
         return len(self.free_block_ids) >= (len(seq) % self.block_size == 1)
 
+    def can_allocate_raw(self, num_blocks: int) -> bool:
+        return len(self.free_block_ids) >= num_blocks
+
+    def allocate_raw(self, num_blocks: int) -> list[int]:
+        """Allocate raw HBM blocks (used by M2 D-Worker as H2D destination for incoming KV)."""
+        assert len(self.free_block_ids) >= num_blocks
+        return [self._allocate_block() for _ in range(num_blocks)]
+
     def may_append(self, seq: Sequence):
         if len(seq) % self.block_size == 1:
             seq.block_table.append(self._allocate_block())

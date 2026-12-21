@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 800" width="1220" height="800" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', Inter, sans-serif">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <filter id="card-sh" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- ICLR 论文白底画布 -->
+  <rect x="0" y="0" width="1220" height="800" fill="#FFFFFF"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (a): M2 动态 xPyD 跨进程零拷贝 PD 分离全景架构                    -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="14" width="1188" height="456" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="38" font-size="14" font-weight="700" fill="#0F172A">(a) M2 架构全景：基于 /dev/shm 零拷贝锁页池的动态 xPyD 跨进程 PD 分离（复用 M1 底座，0 次 NCCL AllReduce）</text>
+
+  <!-- 图例 -->
+  <g transform="translate(866, 24)">
+    <line x1="0" y1="7" x2="26" y2="7" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="4,2"/>
+    <text x="32" y="11" font-size="11.5" fill="#1E40AF">控制面 IPC (~20 μs)</text>
+    <line x1="164" y1="7" x2="190" y2="7" stroke="#059669" stroke-width="2.8"/>
+    <text x="196" y="11" font-size="11.5" fill="#065F46">数据面 PCIe DMA (零拷贝)</text>
+  </g>
+
+  <!-- Col 1: PDCoordinator 前端协调器 -->
+  <rect x="30" y="56" width="194" height="398" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2" filter="url(#card-sh)"/>
+  <rect x="30" y="56" width="194" height="28" rx="8" fill="#EFF6FF"/>
+  <rect x="30" y="74" width="194" height="10" fill="#EFF6FF"/>
+  <text x="42" y="75" font-size="12.5" font-weight="700" fill="#1D4ED8">PDCoordinator 协调器</text>
+
+  <rect x="42" y="96" width="170" height="58" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="127" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">用户请求流接入</text>
+  <text x="127" y="133" text-anchor="middle" font-size="11.5" fill="#475569">req_id · prompt_ids</text>
+  <text x="127" y="147" text-anchor="middle" font-size="11.5" fill="#475569">sampling_params</text>
+
+  <rect x="42" y="168" width="170" height="76" rx="6" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.1"/>
+  <text x="52" y="187" font-size="12" font-weight="700" fill="#92400E">1. Prefill 路由策略</text>
+  <text x="52" y="205" font-size="11.5" fill="#78350F">选择待算 prompt token</text>
+  <text x="52" y="221" font-size="11.5" fill="#78350F">最少的 P 节点（降 TTFT）</text>
+  <text x="52" y="237" font-size="11.5" font-weight="600" fill="#B45309">动态支持 P = 1 / 2 / 3</text>
+
+  <rect x="42" y="258" width="170" height="76" rx="6" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.1"/>
+  <text x="52" y="277" font-size="12" font-weight="700" fill="#065F46">2. Decode 路由策略</text>
+  <text x="52" y="295" font-size="11.5" fill="#047857">选择当前活跃请求数 / KV</text>
+  <text x="52" y="311" font-size="11.5" fill="#047857">占用最少的 D 节点均衡</text>
+  <text x="52" y="327" font-size="11.5" font-weight="600" fill="#059669">动态支持 D = 1 / 2 / 3</text>
+
+  <rect x="42" y="348" width="170" height="92" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="52" y="368" font-size="12" font-weight="700" fill="#1E3A8A">3. 全局指标统计</text>
+  <text x="52" y="387" font-size="11.5" fill="#334155">· 精确 TTFT (P 出首字)</text>
+  <text x="52" y="404" font-size="11.5" fill="#334155">· 逐 token ITL P50/P99</text>
+  <text x="52" y="421" font-size="11.5" fill="#334155">· 4 卡聚合吞吐 (tok/s)</text>
+
+  <!-- Col 2: Prefill Worker 集群 -->
+  <rect x="254" y="56" width="302" height="398" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.3" stroke-dasharray="5,3" filter="url(#card-sh)"/>
+  <rect x="266" y="47" width="234" height="19" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="383" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">Prefill 集群（P 个独立进程 · TP=1）</text>
+
+  <!-- P-Worker 0 -->
+  <rect x="268" y="76" width="274" height="194" rx="7" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+  <text x="280" y="96" font-size="12.5" font-weight="700" fill="#92400E">P-Worker 0（独立进程 · GPU 0）</text>
+  <rect x="280" y="106" width="250" height="46" rx="5" fill="#FFFFFF" stroke="#FCD34D" stroke-width="0.9"/>
+  <text x="290" y="124" font-size="11.5" font-weight="700" fill="#1E3A8A">compute_stream：纯 Prefill 满算力</text>
+  <text x="290" y="142" font-size="11.5" fill="#475569">算全量 prompt + 采首 token（8200 tok/s）</text>
+
+  <rect x="280" y="160" width="250" height="50" rx="5" fill="#FFFFFF" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="290" y="178" font-size="11.5" font-weight="700" fill="#B45309">copy_stream：Layer-wise 异步 D2H</text>
+  <text x="290" y="195" font-size="11.5" fill="#78350F">导出全部 ceil(L/256) 块（含尾块！100%重叠）</text>
+
+  <rect x="280" y="218" width="250" height="42" rx="5" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9"/>
+  <text x="290" y="235" font-size="11.5" font-weight="600" fill="#92400E">d2h_event.sync() 后立刻释放 HBM 块！</text>
+  <text x="290" y="251" font-size="11.5" fill="#78350F">发 KVMetaTransfer 通知目标 D-Worker</text>
+
+  <!-- P-Worker 1..P-1 堆叠示意 -->
+  <rect x="268" y="282" width="274" height="74" rx="7" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.1" stroke-dasharray="4,2"/>
+  <text x="280" y="303" font-size="12" font-weight="700" fill="#92400E">P-Worker 1 .. P-1（GPU 1..P-1，可选）</text>
+  <text x="280" y="322" font-size="11.5" fill="#78350F">· 2P2D 时启用 GPU 1；3P1D 时启用 GPU 1,2</text>
+  <text x="280" y="340" font-size="11.5" fill="#78350F">· 每个 P 独占 1 个 /dev/shm 池（无锁分配）</text>
+
+  <!-- P 节点带宽裕度卡片 -->
+  <rect x="268" y="368" width="274" height="74" rx="6" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+  <text x="405" y="389" text-anchor="middle" font-size="12" font-weight="700" fill="#1E40AF">物理账：为什么 P 卡绝不缺显存/带宽？</text>
+  <text x="405" y="408" text-anchor="middle" font-size="11.5" fill="#334155">· 用完即放 HBM，P 节点永不发生抢占</text>
+  <text x="405" y="426" text-anchor="middle" font-size="11.5" font-weight="600" fill="#059669">· 满载产 KV 仅 1.34 GB/s ≪ 26.2 GB/s PCIe</text>
+
+  <!-- Col 3: /dev/shm 零拷贝数据面中转池 -->
+  <rect x="596" y="56" width="222" height="398" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.4" filter="url(#card-sh)"/>
+  <rect x="596" y="56" width="222" height="28" rx="8" fill="#D1FAE5"/>
+  <rect x="596" y="74" width="222" height="10" fill="#D1FAE5"/>
+  <text x="707" y="75" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">主机内存零拷贝数据面</text>
+
+  <rect x="608" y="96" width="198" height="126" rx="6" fill="#F0FDF4" stroke="#10B981" stroke-width="1.2"/>
+  <text x="707" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#064E3B">ShmPinnedKVPool (P0)</text>
+  <text x="707" y="133" text-anchor="middle" font-size="11.5" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">/dev/shm + cudaHostRegister</text>
+  <text x="707" y="150" text-anchor="middle" font-size="11.5" fill="#047857" font-family="'JetBrains Mono', ui-monospace, monospace">[N, 40, 2, 256, 8, 128]</text>
+  <g transform="translate(618, 160)">
+    <rect x="0" y="0" width="54" height="22" rx="3" fill="#86EFAC" stroke="#059669"/>
+    <text x="27" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#064E3B">Slot 0</text>
+    <rect x="60" y="0" width="54" height="22" rx="3" fill="#86EFAC" stroke="#059669"/>
+    <text x="87" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#064E3B">Slot 1</text>
+    <rect x="120" y="0" width="58" height="22" rx="3" fill="#FFFFFF" stroke="#10B981"/>
+    <text x="149" y="15" text-anchor="middle" font-size="11" fill="#047857">··· 40M</text>
+  </g>
+  <text x="707" y="206" text-anchor="middle" font-size="11.5" font-weight="600" fill="#059669">P 独占分配 · D 只读挂载</text>
+
+  <rect x="608" y="234" width="198" height="58" rx="6" fill="#F0FDF4" stroke="#6EE7B7" stroke-width="1" stroke-dasharray="4,2"/>
+  <text x="707" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">ShmPinnedKVPool (Pp)</text>
+  <text x="707" y="275" text-anchor="middle" font-size="11.5" fill="#047857">单进程锁页均 &lt; 32 GiB ≪ 62.9G</text>
+
+  <!-- 4 卡聚合带宽徽章 -->
+  <rect x="608" y="306" width="198" height="54" rx="6" fill="#059669"/>
+  <text x="707" y="328" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">4 卡实测聚合带宽</text>
+  <text x="707" y="348" text-anchor="middle" font-size="13" font-weight="700" fill="#D1FAE5">103.8 GB/s（0 衰减）</text>
+
+  <!-- 背压回收机制 -->
+  <rect x="608" y="374" width="198" height="68" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1"/>
+  <text x="707" y="394" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">SlotFreeAck 背压闭环</text>
+  <text x="707" y="412" text-anchor="middle" font-size="11.5" fill="#475569">D 拉完 H2D 立刻发 ACK</text>
+  <text x="707" y="429" text-anchor="middle" font-size="11.5" fill="#475569">池满时 P 暂停准入，零死锁</text>
+
+  <!-- Col 4: Decode Worker 集群 -->
+  <rect x="858" y="56" width="330" height="398" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" stroke-dasharray="5,3" filter="url(#card-sh)"/>
+  <rect x="870" y="47" width="234" height="19" rx="4" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.9"/>
+  <text x="987" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#1D4ED8">Decode 集群（D 个独立进程 · TP=1）</text>
+
+  <!-- D-Worker 0 -->
+  <rect x="872" y="76" width="302" height="194" rx="7" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2"/>
+  <text x="884" y="96" font-size="12.5" font-weight="700" fill="#1E3A8A">D-Worker 0（独立进程 · GPU P）</text>
+
+  <rect x="884" y="106" width="278" height="52" rx="5" fill="#ECFDF5" stroke="#10B981" stroke-width="1"/>
+  <text x="894" y="124" font-size="11.5" font-weight="700" fill="#065F46">copy_stream：后台异步 H2D 接收</text>
+  <text x="894" y="142" font-size="11.5" fill="#047857">40 MiB/块 @ 25 GB/s（与正在跑的 Decode 并行!）</text>
+
+  <rect x="884" y="166" width="278" height="50" rx="5" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1"/>
+  <text x="894" y="184" font-size="11.5" font-weight="700" fill="#1D4ED8">h2d_event 就绪 → 直接插入 running</text>
+  <text x="894" y="201" font-size="11.5" fill="#334155">回发 SlotFreeAck · 跳过 Prefill 直入 Decode</text>
+
+  <rect x="884" y="224" width="278" height="36" rx="5" fill="#DBEAFE" stroke="#2563EB" stroke-width="1"/>
+  <text x="1023" y="246" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">compute_stream：纯净 Decode CUDA Graph!</text>
+
+  <!-- D-Worker 1..D-1 -->
+  <rect x="872" y="282" width="302" height="74" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.1" stroke-dasharray="4,2"/>
+  <text x="884" y="303" font-size="12" font-weight="700" fill="#1E3A8A">D-Worker 1 .. D-1（GPU P+1 .. 3）</text>
+  <text x="884" y="322" font-size="11.5" fill="#334155">· 1P3D 启用 3 张 D 卡；2P2D 启用 2 张 D 卡</text>
+  <text x="884" y="340" font-size="11.5" fill="#334155">· 每卡独享 37 GiB HBM KV（BS=64+ 零压力）</text>
+
+  <!-- D 集群收益卡 -->
+  <rect x="872" y="368" width="302" height="74" rx="6" fill="#ECFDF5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="1023" y="389" text-anchor="middle" font-size="12" font-weight="700" fill="#065F46">核心收益（消除干扰 + 甩掉 AllReduce）</text>
+  <text x="1023" y="408" text-anchor="middle" font-size="11.5" fill="#047857">· Decode 永不被 Prefill 卡断：ITL P99 稳在 ~20ms</text>
+  <text x="1023" y="426" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">· 4 卡聚合吞吐目标 4,500–6,800 tok/s (2.5–3.5× TP4)</text>
+
+  <!-- 跨列连线（控制面虚线 + 数据面粗实线） -->
+  <!-- Coordinator -> P -->
+  <line x1="224" y1="184" x2="266" y2="184" stroke="#2563EB" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arr-blue)"/>
+  <!-- P -> SHM (Data plane D2H) -->
+  <line x1="542" y1="184" x2="606" y2="184" stroke="#D97706" stroke-width="2.8" marker-end="url(#arr-amber)"/>
+  <text x="574" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">D2H</text>
+  <!-- SHM -> D (Data plane H2D) -->
+  <line x1="806" y1="132" x2="882" y2="132" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-green)"/>
+  <text x="844" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">H2D</text>
+  <!-- P -> D 控制面 KVMetaTransfer (绕顶虚线) -->
+  <path d="M 542 238 L 574 238 L 574 68 L 840 68 L 840 190 L 882 190" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="4,2" marker-end="url(#arr-blue)"/>
+  <rect x="636" y="58" width="142" height="18" rx="4" fill="#EFF6FF" stroke="#93C5FD" stroke-width="0.8"/>
+  <text x="707" y="71" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">KVMetaTransfer (IPC)</text>
+  <!-- D -> P SlotFreeAck (底部虚线回传) -->
+  <path d="M 884 205 L 838 205 L 838 408 L 806 408" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arr-slate)"/>
+  <path d="M 608 408 L 574 408 L 574 252 L 544 252" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="3,2" marker-end="url(#arr-slate)"/>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (b): 对比 M0 痛点（左下）                                        -->
+  <!-- ===================================================================== -->
+  <rect x="16" y="486" width="618" height="276" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="32" y="511" font-size="14" font-weight="700" fill="#0F172A">(b) 为什么在 4×A800 PCIe 上 xPyD 全面碾压 Colocated 与 TP=4？</text>
+
+  <!-- Row 1: Colocated -->
+  <rect x="32" y="528" width="586" height="66" rx="7" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1.1" filter="url(#card-sh)"/>
+  <rect x="42" y="541" width="136" height="40" rx="5" fill="#FEF2F2" stroke="#EF4444" stroke-width="0.9"/>
+  <text x="110" y="558" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">单卡混跑 (M0)</text>
+  <text x="110" y="574" text-anchor="middle" font-size="11" fill="#991B1B">Colocated P+D</text>
+  <text x="192" y="556" font-size="12" font-weight="700" fill="#991B1B">痛点：长 Prefill 独占 491 ms 引发严重队头阻塞</text>
+  <text x="192" y="577" font-size="12" fill="#475569">Decode ITL P99 由 20.4 ms 飙升 27.3× 至 <tspan font-weight="700" fill="#DC2626">557.4 ms</tspan>，吞吐跌 42%</text>
+
+  <!-- Row 2: TP=4 -->
+  <rect x="32" y="604" width="586" height="66" rx="7" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.1" filter="url(#card-sh)"/>
+  <rect x="42" y="617" width="136" height="40" rx="5" fill="#FFFBEB" stroke="#F59E0B" stroke-width="0.9"/>
+  <text x="110" y="634" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">4 卡 TP=4 (M0)</text>
+  <text x="110" y="650" text-anchor="middle" font-size="11" fill="#78350F">无 NVLink SYS</text>
+  <text x="192" y="632" font-size="12" font-weight="700" fill="#92400E">痛点：每步 82 次跨 PCIe AllReduce 吃掉 52.4% 耗时</text>
+  <text x="192" y="653" font-size="12" fill="#475569">4 倍卡成本吞吐仅 <tspan font-weight="700" fill="#B45309">1,857 tok/s (1.27×)</tspan>，单卡效率暴跌至 31.7%</text>
+
+  <!-- Row 3: M2 xPyD -->
+  <rect x="32" y="680" width="586" height="68" rx="7" fill="#ECFDF5" stroke="#10B981" stroke-width="1.4" filter="url(#card-sh)"/>
+  <rect x="42" y="694" width="136" height="40" rx="5" fill="#059669"/>
+  <text x="110" y="711" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">4 卡 xPyD (M2)</text>
+  <text x="110" y="727" text-anchor="middle" font-size="11" fill="#D1FAE5">零拷贝 PD 分离</text>
+  <text x="192" y="709" font-size="12" font-weight="700" fill="#065F46">破局：0 次 AllReduce + P/D 物理隔离 + 103.8 GB/s SHM 传输</text>
+  <text x="192" y="730" font-size="12" fill="#047857">ITL P99 压回 <tspan font-weight="700" fill="#059669">~20 ms (-96%)</tspan>，4 卡吞吐直冲 <tspan font-weight="700" fill="#059669">4,500–6,800 tok/s (2.5–3.5×)</tspan></text>
+
+  <!-- ===================================================================== -->
+  <!-- PANEL (c): 动态 xPyD 黄金配比公式与拐点（右下）                         -->
+  <!-- ===================================================================== -->
+  <rect x="650" y="486" width="554" height="276" rx="10" fill="#FAFBFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="666" y="511" font-size="14" font-weight="700" fill="#0F172A">(c) 4×A800 动态 xPyD 黄金配比公式与实测拐点</text>
+
+  <!-- 公式卡片 -->
+  <rect x="666" y="528" width="522" height="58" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.1"/>
+  <text x="927" y="551" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A" font-family="'JetBrains Mono', ui-monospace, monospace">N_P / N_D = (L_in / L_out) × (C_D / C_P)</text>
+  <text x="927" y="573" text-anchor="middle" font-size="12" fill="#334155">M0 实测：单卡 C_P ≈ 8,200 prompt tok/s，单卡 C_D ≈ 2,280 output tok/s (C_P/C_D ≈ 3.6)</text>
+
+  <!-- 3 档业务配比条 -->
+  <!-- Regime 1: 1P3D -->
+  <rect x="666" y="598" width="522" height="44" rx="6" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  <rect x="674" y="606" width="84" height="28" rx="5" fill="#059669"/>
+  <text x="716" y="625" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">1P3D</text>
+  <text x="772" y="618" font-size="12" font-weight="700" fill="#065F46">L_in : L_out &lt; 1.8 : 1（如 512:512 思维链 / 代码生成）</text>
+  <text x="772" y="635" font-size="11.5" fill="#475569">1P 喂饱 3D，聚合纯 Decode 吞吐直冲 ~6,800 tok/s</text>
+
+  <!-- Regime 2: 2P2D -->
+  <rect x="666" y="650" width="522" height="44" rx="6" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  <rect x="674" y="658" width="84" height="28" rx="5" fill="#2563EB"/>
+  <text x="716" y="677" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">2P2D</text>
+  <text x="772" y="670" font-size="12" font-weight="700" fill="#1E40AF">1.8 : 1 ~ 7.2 : 1（如 512:256 / 2048:512 对话与 RAG）</text>
+  <text x="772" y="687" font-size="11.5" fill="#475569">双 P 解除 Prefill 瓶颈，双 D 稳态 ~4,560+ tok/s（2.5× TP4）</text>
+
+  <!-- Regime 3: 3P1D -->
+  <rect x="666" y="702" width="522" height="44" rx="6" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.2"/>
+  <rect x="674" y="710" width="84" height="28" rx="5" fill="#D97706"/>
+  <text x="716" y="729" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">3P1D</text>
+  <text x="772" y="722" font-size="12" font-weight="700" fill="#92400E">L_in : L_out &gt; 7.2 : 1（如 3840:128 长文档摘要）</text>
+  <text x="772" y="739" font-size="11.5" fill="#475569">3P 压低极限 TTFT；若叠加 M1 L2 缓存命中，则退回 1P3D！</text>
+
+  <!-- 底部论文图注 -->
+  <text x="20" y="784" font-size="12" fill="#475569">
+    <tspan font-weight="700" fill="#0F172A">图 4：</tspan>M2 动态 xPyD 跨进程零拷贝 PD 分离架构设计。复用了 M1 的 Block-First 布局与 /dev/shm 锁页池，通过控制面/数据面分离与后台异步 H2D 彻底消除无 NVLink 集群的 TP 通信墙与 PD 干扰。
+  </text>
+</svg>

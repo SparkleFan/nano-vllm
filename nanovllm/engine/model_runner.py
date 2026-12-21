@@ -24,7 +24,7 @@ class ModelRunner:
         self.rank = rank
         self.event = event
 
-        dist.init_process_group("nccl", "tcp://localhost:2333", world_size=self.world_size, rank=rank)
+        dist.init_process_group("nccl", f"tcp://localhost:{config.dist_port}", world_size=self.world_size, rank=rank)
         torch.cuda.set_device(rank)
         default_dtype = torch.get_default_dtype()
         torch.set_default_dtype(hf_config.dtype)
@@ -33,15 +33,20 @@ class ModelRunner:
         load_model(self.model, config.model)
         self.sampler = Sampler()
         self.l2_pool: ShmPinnedKVPool | None = None
+        self.remote_kv_pools: dict[int, ShmPinnedKVPool] = {}
         self.copy_stream: torch.cuda.Stream | None = None
         self.layer_events: list[torch.cuda.Event] = []
         self.warmup_model()
         self.allocate_kv_cache()
-        if not self.enforce_eager:
+        if not self.enforce_eager and config.pd_role != "prefill":
             self.capture_cudagraph()
         torch.set_default_device("cpu")
         torch.set_default_dtype(default_dtype)
-        if config.enable_l2_kvcache:
+        if config.pd_role == "prefill":
+            self.allocate_pd_prefill_pool()
+        elif config.pd_role == "decode":
+            self.attach_pd_remote_pools()
+        elif config.enable_l2_kvcache:
             self.allocate_l2_kv_cache()
 
         if self.world_size > 1:
@@ -58,12 +63,15 @@ class ModelRunner:
         if self.l2_pool is not None:
             self.l2_pool.close()
             self.l2_pool = None
+        for pool in self.remote_kv_pools.values():
+            pool.close()
+        self.remote_kv_pools.clear()
         if self.world_size > 1:
             self.shm.close()
             dist.barrier()
             if self.rank == 0:
                 self.shm.unlink()
-        if not self.enforce_eager:
+        if not self.enforce_eager and hasattr(self, "graphs"):
             del self.graphs, self.graph_pool
         torch.cuda.synchronize()
         dist.destroy_process_group()
@@ -154,6 +162,64 @@ class ModelRunner:
         config.l2_num_blocks = self.l2_pool.num_blocks
         self.copy_stream = torch.cuda.Stream(device=self.rank)
         self.layer_events = [torch.cuda.Event() for _ in range(hf_config.num_hidden_layers)]
+
+    def allocate_pd_prefill_pool(self):
+        """M2 P-Worker: allocate outgoing /dev/shm pinned KV transfer pool + dual-stream events."""
+        config = self.config
+        hf_config = config.hf_config
+        num_kv_heads = hf_config.num_key_value_heads // self.world_size
+        head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
+        self.l2_pool = ShmPinnedKVPool.from_size_gb(
+            size_gb=config.pd_transfer_gb,
+            num_layers=hf_config.num_hidden_layers,
+            block_size=self.block_size,
+            num_kv_heads=num_kv_heads,
+            head_dim=head_dim,
+            dtype=hf_config.dtype,
+            shm_name=config.pd_shm_name,
+            create=True,
+            pin_memory=True,
+        )
+        config.pd_shm_name = self.l2_pool.shm_name
+        config.pd_num_transfer_blocks = self.l2_pool.num_blocks
+        self.copy_stream = torch.cuda.Stream(device=self.rank)
+        self.layer_events = [torch.cuda.Event() for _ in range(hf_config.num_hidden_layers)]
+
+    def attach_pd_remote_pools(self):
+        """M2 D-Worker: zero-copy attach (create=False) to all P-Workers' /dev/shm pinned pools."""
+        config = self.config
+        hf_config = config.hf_config
+        num_kv_heads = hf_config.num_key_value_heads // self.world_size
+        head_dim = getattr(hf_config, "head_dim", hf_config.hidden_size // hf_config.num_attention_heads)
+        assert config.pd_remote_shms, "pd_remote_shms must be provided for pd_role='decode'"
+        for p_id, (shm_name, num_blocks) in config.pd_remote_shms.items():
+            self.remote_kv_pools[p_id] = ShmPinnedKVPool(
+                num_blocks=num_blocks,
+                num_layers=hf_config.num_hidden_layers,
+                block_size=self.block_size,
+                num_kv_heads=num_kv_heads,
+                head_dim=head_dim,
+                dtype=hf_config.dtype,
+                shm_name=shm_name,
+                create=False,
+                pin_memory=True,
+            )
+        self.copy_stream = torch.cuda.Stream(device=self.rank)
+
+    def start_async_kv_ingest(
+        self,
+        p_worker_id: int,
+        shm_slot_ids: list[int],
+        hbm_block_ids: list[int],
+    ) -> torch.cuda.Event:
+        """M2 D-Worker: asynchronously H2D copy KV blocks from P's /dev/shm pool on copy_stream."""
+        pool = self.remote_kv_pools[p_worker_id]
+        with torch.cuda.stream(self.copy_stream):
+            for shm_slot, hbm_id in zip(shm_slot_ids, hbm_block_ids):
+                self.kv_cache[hbm_id].copy_(pool.block_view(shm_slot), non_blocking=True)
+        ev = torch.cuda.Event()
+        ev.record(self.copy_stream)
+        return ev
 
     def prepare_block_tables(self, seqs: list[Sequence]):
         max_len = max(len(seq.block_table) for seq in seqs)
