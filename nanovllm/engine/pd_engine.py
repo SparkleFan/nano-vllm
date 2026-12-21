@@ -156,7 +156,14 @@ def _prefill_worker_main(
     bm = llm.scheduler.block_manager
     allocator = PDTransferSlotAllocator(num_slots)
 
-    # Warm up common prefill shapes so @torch.compile / FlashAttn are hot before serving
+    # Warm up common prefill shapes + Sampler dynamic shapes so @torch.compile / FlashAttn are hot
+    vocab_size = llm.config.hf_config.vocab_size
+    with torch.inference_mode():
+        for w_bs in (1, 16):
+            _ = llm.model_runner.sampler(
+                torch.zeros((w_bs, vocab_size), device="cuda", dtype=torch.bfloat16),
+                torch.full((w_bs,), 0.6, device="cuda", dtype=torch.float32),
+            )
     for warm_len in (256, 512, 2048):
         if warm_len <= max_model_len:
             warm_item = (
@@ -318,7 +325,14 @@ def _decode_worker_main(
     block_size = llm.scheduler.block_size
     bm = llm.scheduler.block_manager
 
-    # Warmup small Decode path? CUDA Graphs for bs=1..max_num_seqs are already captured in __init__!
+    # Warm up @torch.compile Sampler dynamic shapes (CUDA Graphs for model bs=1..max_num_seqs are already captured)
+    vocab_size = llm.config.hf_config.vocab_size
+    with torch.inference_mode():
+        for w_bs in (1, 16):
+            _ = llm.model_runner.sampler(
+                torch.zeros((w_bs, vocab_size), device="cuda", dtype=torch.bfloat16),
+                torch.full((w_bs,), 0.6, device="cuda", dtype=torch.float32),
+            )
     torch.cuda.synchronize()
     ready_q.put(("d", d_id, len(bm.blocks)))
 
