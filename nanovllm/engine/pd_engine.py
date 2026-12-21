@@ -390,7 +390,9 @@ def _decode_worker_main(
                 max_blks = (max_len + block_size - 1) // block_size
                 if len(bm.free_block_ids) < future_res + max_blks:
                     break  # Backpressure: wait for active Decode seqs to finish & free HBM
-                pending = llm.start_decode_ingest(cand)
+                # When Decode is actively running, pace H2D inside ModelRunner.run() AFTER graph.replay()
+                # so compute_stream's tiny prepare_decode() metadata H2Ds never suffer Copy Engine HoL blocking!
+                pending = llm.start_decode_ingest(cand, paced=bool(llm.scheduler.running))
                 if pending is None:
                     break
                 waiting_metas.popleft()

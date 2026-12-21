@@ -131,12 +131,13 @@ class LLMEngine:
             results.append((meta, finished_on_p))
         return results
 
-    def start_decode_ingest(self, meta: PDKVMeta) -> PendingIngest | None:
+    def start_decode_ingest(self, meta: PDKVMeta, paced: bool = False) -> PendingIngest | None:
         """
         M2 D-Worker primitive:
           Allocates D-GPU HBM blocks (reserving headroom if next decode token crosses block boundary)
-          and starts non-blocking H2D DMA on copy_stream (overlapped with ongoing Decode!).
-          Returns None if D-GPU HBM is temporarily full (natural backpressure).
+          and schedules non-blocking H2D DMA on copy_stream. When `paced=True` (active Decode running),
+          enqueues blocks for Post-Graph-Launch Paced H2D inside ModelRunner.run() to eliminate
+          GPU H2D Copy Engine FIFO Head-of-Line blocking against prepare_decode() metadata copies.
         """
         assert self.config.pd_role == "decode"
         bm = self.scheduler.block_manager
@@ -145,6 +146,10 @@ class LLMEngine:
         if not bm.can_allocate_raw(num_blocks + extra_for_step1):
             return None
         hbm_blocks = bm.allocate_raw(num_blocks)
+        if paced:
+            pending = PendingIngest(meta=meta, hbm_block_ids=hbm_blocks, h2d_event=None)
+            self.model_runner.enqueue_paced_kv_ingest(pending)
+            return pending
         h2d_ev = self.model_runner.start_async_kv_ingest(meta.p_worker_id, meta.shm_slot_ids, hbm_blocks)
         return PendingIngest(meta=meta, hbm_block_ids=hbm_blocks, h2d_event=h2d_ev)
 
@@ -154,6 +159,10 @@ class LLMEngine:
           Once H2D completes on copy_stream, injects the Sequence directly into `scheduler.running`
           (skipping Prefill 100%) so it joins the very next Decode CUDA Graph batch.
         """
+        if pending.h2d_event is None:
+            if not block_wait:
+                return None
+            self.model_runner.flush_paced_kv_ingest()
         if not block_wait:
             if not pending.h2d_event.query():
                 return None

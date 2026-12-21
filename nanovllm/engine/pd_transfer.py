@@ -42,7 +42,7 @@ class PendingIngest:
     """Tracks an in-flight async H2D KV transfer on a D-Worker's copy_stream."""
     meta: PDKVMeta
     hbm_block_ids: list[int]
-    h2d_event: torch.cuda.Event
+    h2d_event: torch.cuda.Event | None = None
 
 
 class PDTransferSlotAllocator:

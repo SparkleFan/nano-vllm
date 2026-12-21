@@ -24,5 +24,5 @@
 |---|---|---|---|
 | **M0** | 工业级基线压测 + PCIe DMA 硬件画像 + `nsys` 算子/通信拆解 | ✅ 已完成 | [M0_baseline_report.md](./M0_baseline_report.md) |
 | **M1** | L1 HBM + L2 `/dev/shm` Pinned DRAM 多级 KV Cache + 异步 Layer-wise Offload | ✅ 已完成 | [M1_l2_kvcache_report.md](./M1_l2_kvcache_report.md) |
-| **M2** | 基于 `/dev/shm` 零拷贝池的 1P3D / 2P2D 跨卡 PD 分离（及/或单卡 Chunked Prefill 混批） | ⏳ 待启动 | *(待生成：`M2_pd_disagg_report.md`)* |
+| **M2** | 基于 `/dev/shm` 零拷贝池的 `xPyD`（`1P1D / 1P3D / 2P2D / 3P1D`）跨卡 PD 分离 + Post-Graph Paced H2D + 跨卡 `nsys` 实锤 | ✅ 已完成 | [M2_pd_disagg_report.md](./M2_pd_disagg_report.md) |
 | **M3** | Triton / CUDA 底层算子优化（W4A16/量化 GEMV 或融合算子）+ `ncu` 算子级 Profiling | ⏳ 待规划 | *(待生成：`M3_kernel_opt_report.md`)* |

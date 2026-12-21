@@ -1,0 +1,18 @@
+=== M2 1P1D Cross-GPU Nsight Systems Hardware Proof (/mnt/data1/fanfeimeng/nano-vllm/benchmarks/results/nsys_m2_1p1d.sqlite) ===
+  Captured Trace Span        : 2238.87 ms (2 independent GPU worker processes)
+
+--- [1] Strict Physical Role Isolation & Zero NCCL ---
+  P-Worker (PID=149008): total_kernels=1596 | Prefill_FA=120 | Decode_SplitKV_FA=0 | CUDA_Graph_Kernels=0 | NCCL=0 | streams=[7]
+  D-Worker (PID=149638): total_kernels=49663 | Prefill_FA=0 | Decode_SplitKV_FA=5360 | CUDA_Graph_Kernels=48722 | NCCL=0 | streams=[7]
+
+--- [2] Dual-Stream Compute-DMA Overlap (P-GPU D2H & D-GPU H2D) ---
+  P-GPU Layer-wise D2H       :  82.35 ms (1840 ops, 1840.0 MiB, 23.43 GB/s, streams=[13])
+    -> Overlapped w/ Prefill :  82.01 ms ( 99.6% hardware overlap!)
+  D-GPU Total KV H2D         :  73.98 ms (46 ops, 1840.0 MiB, 26.08 GB/s, streams=[17])
+  D-GPU Injected 3.8K H2D    :  48.25 ms (30 ops, 1200.0 MiB)
+    -> Overlapped w/ Decode  :  48.18 ms ( 99.9% runs IN PARALLEL with Decode CUDA Graph!)
+
+--- [3] Cross-GPU Parallel Execution Proof (P Long Prefills vs D Continuous Decode) ---
+  P-GPU Prefill Bursts Found : 3 (1 initial 16x256 phase + 2 injected 3840-tok bursts)
+    Injected 3.8K Prefill #1 on P-GPU [  699.9 ..  1173.0 ms] (dur=473.08 ms): D-GPU Compute Active = 457.14 ms ( 96.6% GPU utilization during P-GPU's 3.8K Prefill! | splitkv_kernels=1878)
+    Injected 3.8K Prefill #2 on P-GPU [ 1347.5 ..  1826.6 ms] (dur=479.10 ms): D-GPU Compute Active = 463.50 ms ( 96.7% GPU utilization during P-GPU's 3.8K Prefill! | splitkv_kernels=1328)

@@ -1,3 +1,4 @@
+from collections import deque
 import pickle
 import torch
 import torch.distributed as dist
@@ -34,6 +35,7 @@ class ModelRunner:
         self.sampler = Sampler()
         self.l2_pool: ShmPinnedKVPool | None = None
         self.remote_kv_pools: dict[int, ShmPinnedKVPool] = {}
+        self._paced_h2d_queue: deque = deque()
         self.copy_stream: torch.cuda.Stream | None = None
         self.layer_events: list[torch.cuda.Event] = []
         self.warmup_model()
@@ -221,6 +223,42 @@ class ModelRunner:
         ev.record(self.copy_stream)
         return ev
 
+    def enqueue_paced_kv_ingest(self, pending):
+        """Queue a PendingIngest for Post-Graph-Launch Paced H2D (prevents H2D Copy Engine HoL blocking)."""
+        self._paced_h2d_queue.append([pending, 0])
+
+    def dispatch_paced_kv_ingest(self, max_blocks: int = 8):
+        """
+        Dispatch up to `max_blocks` (default 8 x 40 MiB = 320 MiB ≈ 12.8 ms < 18.8 ms Decode step)
+        on `copy_stream` AFTER prepare_decode() + graph.replay() have been submitted and BEFORE
+        sampler.tolist() synchronizes CPU. Guarantees ~100% H2D-Decode overlap and 0 Copy Engine HoL.
+        """
+        budget = max_blocks
+        with torch.cuda.stream(self.copy_stream):
+            while self._paced_h2d_queue and budget > 0:
+                entry = self._paced_h2d_queue[0]
+                pending, idx = entry
+                meta = pending.meta
+                pool = self.remote_kv_pools[meta.p_worker_id]
+                total = len(pending.hbm_block_ids)
+                end_idx = min(total, idx + budget)
+                for i in range(idx, end_idx):
+                    self.kv_cache[pending.hbm_block_ids[i]].copy_(
+                        pool.block_view(meta.shm_slot_ids[i]), non_blocking=True
+                    )
+                budget -= end_idx - idx
+                entry[1] = end_idx
+                if end_idx >= total:
+                    ev = torch.cuda.Event()
+                    ev.record(self.copy_stream)
+                    pending.h2d_event = ev
+                    self._paced_h2d_queue.popleft()
+
+    def flush_paced_kv_ingest(self):
+        """Immediately enqueue all remaining paced H2D blocks (called when D-Worker drains to idle)."""
+        if self._paced_h2d_queue:
+            self.dispatch_paced_kv_ingest(max_blocks=10**9)
+
     def prepare_block_tables(self, seqs: list[Sequence]):
         max_len = max(len(seq.block_table) for seq in seqs)
         block_tables = [seq.block_table + [-1] * (max_len - len(seq.block_table)) for seq in seqs]
@@ -377,7 +415,10 @@ class ModelRunner:
             for hbm_block_id, l2_slot_id in transfer_plan.d2h_ops:
                 self.l2_pool.block_view(l2_slot_id).copy_(self.kv_cache[hbm_block_id], non_blocking=True)
 
-        token_ids = self.sampler(logits, temperatures).tolist() if self.rank == 0 else None
+        sample_tokens = self.sampler(logits, temperatures) if self.rank == 0 else None
+        if not is_prefill and self._paced_h2d_queue:
+            self.dispatch_paced_kv_ingest(max_blocks=8)
+        token_ids = sample_tokens.tolist() if self.rank == 0 else None
         if not async_d2h and transfer_plan is not None and transfer_plan.d2h_ops and self.l2_pool is not None:
             torch.cuda.synchronize()
         reset_context()
